@@ -2,6 +2,7 @@ import { Server } from "socket.io";
 import * as cookie from "cookie";
 import jwt from "jsonwebtoken";
 import userModel from "../models/user.model.js";
+import chatModel from "../models/chat.model.js";
 import * as aiService from "../services/ai.service.js";
 import messageModel from "../models/message.model.js";
 import { createMemory, queryMemory } from "../services/vector.service.js";
@@ -43,37 +44,77 @@ const initSocketServer = (httpServer) => {
   });
 
   io.on("connection", (socket) => {
-    console.log("Connected", socket.user.email);console.log("Connected:", socket.id, socket.user.email);
+    console.log("Connected:", socket.id, socket.user.email);
 
-  socket.on("disconnect", (reason) => {
-    console.log("Disconnected:", socket.id, reason);
-  });
+    let activeAbortController = null;
+
+    socket.on("disconnect", (reason) => {
+      if (activeAbortController) {
+        activeAbortController.abort();
+        activeAbortController = null;
+      }
+      console.log("Disconnected:", socket.id, reason);
+    });
+
+    socket.on("stop-generation", () => {
+      if (activeAbortController) {
+        activeAbortController.abort();
+      }
+    });
+
     socket.on("ai-message", async (messagePayload) => {
       console.time("TOTAL");
 
+      const userIdStr = socket.user._id.toString();
+      const chatIdStr = messagePayload?.chat?.toString();
+      const userContent = messagePayload?.content;
+
+      if (!chatIdStr || !userContent) {
+        socket.emit("ai-error", { message: "Invalid message payload" });
+        return;
+      }
+
+      if (activeAbortController) {
+        activeAbortController.abort();
+      }
+      const abortController = new AbortController();
+      activeAbortController = abortController;
+
       try {
+        const ownedChat = await chatModel.findOne({
+          _id: chatIdStr,
+          user: socket.user._id,
+        });
+        if (!ownedChat) {
+          socket.emit("ai-error", {
+            message: "Chat not found or access denied",
+            chat: chatIdStr,
+          });
+          return;
+        }
+
         console.time("USER MESSAGE");
 
         const [message, vectors] = await Promise.all([
           messageModel.create({
-            chat: messagePayload.chat,
+            chat: chatIdStr,
             user: socket.user._id,
-            content: messagePayload.content,
+            content: userContent,
             role: "user",
           }),
 
-          aiService.generateVector(messagePayload.content),
+          aiService.generateVector(userContent),
         ]);
 
         console.timeEnd("USER MESSAGE");
 
         createMemory({
           vectors,
-          messageId: message._id,
+          messageId: message._id.toString(),
           metadata: {
-            chat: messagePayload.chat,
-            user: socket.user._id,
-            text: messagePayload.content,
+            chat: chatIdStr,
+            user: userIdStr,
+            text: userContent,
           },
         }).catch(console.error);
 
@@ -84,13 +125,13 @@ const initSocketServer = (httpServer) => {
             queryVector: vectors,
             limit: 3,
             metadata: {
-              user: socket.user._id,
+              user: userIdStr,
             },
           }),
 
           messageModel
             .find({
-              chat: messagePayload.chat,
+              chat: chatIdStr,
             })
             .sort({ createdAt: -1 })
             .limit(20)
@@ -123,43 +164,76 @@ const initSocketServer = (httpServer) => {
             ],
           },
         ];
+
         console.time("GEMINI");
 
-        const response = await aiService.generateResponse([...ltm, ...stm]);
+        const { text: responseText } = await aiService.generateResponseStream(
+          [...ltm, ...stm],
+          {
+            signal: abortController.signal,
+            onChunk: (chunk) => {
+              socket.emit("ai-chunk", {
+                chat: chatIdStr,
+                chunk,
+              });
+            },
+          }
+        );
 
         console.timeEnd("GEMINI");
 
-        socket.emit("ai-response", {
-          content: response,
-          chat: messagePayload.chat,
-        });
+        if (responseText) {
+          const [responseMessage, responseVectors] = await Promise.all([
+            messageModel.create({
+              chat: chatIdStr,
+              user: socket.user._id,
+              content: responseText,
+              role: "model",
+            }),
+            aiService.generateVector(responseText),
+          ]);
 
-        const [responseMessage, responseVectors] = await Promise.all([
-          messageModel.create({
-            chat: messagePayload.chat,
-            user: socket.user._id,
-            content: response,
-            role: "model",
-          }),
-          aiService.generateVector(response),
-        ]);
+          createMemory({
+            vectors: responseVectors,
+            messageId: responseMessage._id.toString(),
+            metadata: {
+              chat: chatIdStr,
+              user: userIdStr,
+              text: responseText,
+            },
+          }).catch(console.error);
 
-        createMemory({
-          vectors: responseVectors,
-          messageId: responseMessage._id,
-          metadata: {
-            chat: messagePayload.chat,
-            user: socket.user._id,
-            text: response,
-          },
-        }).catch(console.error);
+          socket.emit("ai-done", {
+            chat: chatIdStr,
+            messageId: responseMessage._id.toString(),
+            content: responseText,
+          });
+        } else {
+          socket.emit("ai-done", {
+            chat: chatIdStr,
+            messageId: null,
+            content: "",
+          });
+        }
       } catch (err) {
-        console.error(err);
-
-        socket.emit("ai-error", {
-          message: "Something went wrong",
-        })
-        console.timeEnd("TOTAL")
+        if (abortController.signal.aborted || err?.name === "AbortError") {
+          socket.emit("ai-done", {
+            chat: chatIdStr,
+            messageId: null,
+            content: "",
+          });
+        } else {
+          console.error(err);
+          socket.emit("ai-error", {
+            message: err?.message || "Something went wrong",
+            chat: chatIdStr,
+          });
+        }
+      } finally {
+        if (activeAbortController === abortController) {
+          activeAbortController = null;
+        }
+        console.timeEnd("TOTAL");
       }
     });
   });

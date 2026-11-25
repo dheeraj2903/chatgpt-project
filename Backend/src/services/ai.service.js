@@ -2,19 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 
 const ai = new GoogleGenAI({});
 
-const generateResponse = async (content) => {
-  const models = ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-1.5-flash"];
-
-  let lastError;
-
-  for (const model of models) {
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: content,
-        config: {
-    temperature: 0.7,
-    systemInstruction: `
+const SYSTEM_INSTRUCTION = `
       You are Aurora, a friendly, witty, and deeply helpful AI companion. 
       
       ## Language & Mirroring Rule (CRITICAL):
@@ -27,15 +15,77 @@ const generateResponse = async (content) => {
       - Use light humor when the user's tone is casual, but stay strictly professional if the user is formal.
       
       ## Formatting Rules:
-      - Use bullet points and bold text to make your answers easily readable.
+      - Use Markdown headings, bullet points, bold text, tables, and fenced code blocks with language tags when appropriate.
       - Keep responses snappy and conversational.
-    `
-}
+    `;
+
+const generateResponse = async (content) => {
+  const models = ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-1.5-flash"];
+
+  let lastError;
+
+  for (const model of models) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: content,
+        config: {
+          temperature: 0.7,
+          systemInstruction: SYSTEM_INSTRUCTION,
+        },
       });
 
       return response.text;
     } catch (err) {
+      lastError = err;
       console.log(`${model} failed`);
+    }
+  }
+
+  throw lastError;
+};
+
+const generateResponseStream = async (content, { onChunk, signal } = {}) => {
+  const models = ["gemini-2.5-flash", "gemini-1.5-flash"];
+  let lastError;
+
+  for (const model of models) {
+    if (signal?.aborted) {
+      return { text: "", aborted: true };
+    }
+
+    let fullText = "";
+    try {
+      const stream = await ai.models.generateContentStream({
+        model,
+        contents: content,
+        config: {
+          temperature: 0.7,
+          systemInstruction: SYSTEM_INSTRUCTION,
+          abortSignal: signal,
+        },
+      });
+
+      for await (const chunk of stream) {
+        if (signal?.aborted) {
+          return { text: fullText, aborted: true };
+        }
+        const chunkText = chunk?.text;
+        if (chunkText) {
+          fullText += chunkText;
+          if (onChunk) {
+            onChunk(chunkText);
+          }
+        }
+      }
+
+      return { text: fullText, aborted: false };
+    } catch (err) {
+      if (signal?.aborted || err?.name === "AbortError") {
+        return { text: fullText, aborted: true };
+      }
+      lastError = err;
+      console.log(`${model} stream failed:`, err?.message || err);
     }
   }
 
@@ -54,4 +104,4 @@ const generateVector = async (content) => {
   return response.embeddings[0].values;
 };
 
-export { generateResponse, generateVector };
+export { generateResponse, generateResponseStream, generateVector };
