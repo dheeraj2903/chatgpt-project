@@ -1,108 +1,163 @@
 /* Bottom placement inside sidebar */
 .profile-menu {
-  margin-top: auto;                 /* pushes to bottom */
-  padding: 14px 12px;               /* slightly tighter */
-  padding-bottom: 1.4rem;           /* less खाली space */
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
-
-  display: flex;
-  justify-content: flex-start;      /* left aligned like ChatGPT */
-}
-
-/* Container */
-.profile-container {
+  margin-top: auto;
+  padding: 10px 12px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #09090b;
   position: relative;
-  display: flex;
-  align-items: center;
 }
 
 /* Trigger Button */
 .profile-trigger {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
-
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
-  color: var(--color-text);
-
-  padding: 6px 10px;
+  color: #f4f4f5;
+  padding: 7px 8px;
   border-radius: 10px;
-
-  transition: background 0.2s ease;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .profile-trigger:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: #111114;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
+.profile-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #27272a, #18181b);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fafafa;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
+.profile-avatar-lg {
+  width: 34px;
+  height: 34px;
+  font-size: 0.78rem;
+}
 
-/* Dropdown */
+.profile-trigger-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.profile-trigger-name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #fafafa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-trigger-email {
+  font-size: 0.7rem;
+  color: #71717a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-chevron {
+  color: #71717a;
+  flex-shrink: 0;
+}
+
+/* Popover Dropdown */
 .profile-dropdown {
   position: absolute;
-  bottom: 60px;                     /* थोड़ा breathing space */
-  left: 10px;                       /* aligns with avatar */
-
-  background: #1b1b1b;
-  border: 1px solid #2a2a2a;
-  border-radius: 14px;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
-
-  width: 200px;                     /* थोड़ा wider */
-  padding: 12px;
+  bottom: calc(100% + 6px);
+  left: 12px;
+  right: 12px;
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+  padding: 8px;
   z-index: 200;
-
-  animation: fadeIn 0.15s ease;
+  animation: profileFadeIn 0.14s ease;
 }
 
-/* Name */
+.profile-dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 8px;
+}
+
+.profile-dropdown-meta {
+  min-width: 0;
+  flex: 1;
+}
+
 .profile-name {
-  font-size: 1rem;
-  font-weight: 700;
-  padding: 6px 8px 10px;
-  border-bottom: 1px solid #2a2a2a;
-  margin-bottom: 10px;
-  color: #ddd;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #fafafa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Logout */
+.profile-email {
+  font-size: 0.72rem;
+  color: #8e8ea0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.profile-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 4px 0 6px;
+}
+
+/* Sign out row */
 .logout-btn {
   width: 100%;
-  padding: 10px;
-  border-radius: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
   border: none;
-
-  background: #111;
-  color: #ff6b6b;
-
+  background: transparent;
+  color: #e4e4e7;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
-
-  display: flex;              /* ✅ KEY FIX */
-  align-items: center;        /* vertical align */
-  justify-content: center;    /* center content */
+  display: flex;
+  align-items: center;
   gap: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .logout-btn:hover {
-  background: #1f1f1f;
-  transform: translateY(-1px);
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
 }
 
-.logout-btn svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 2;
-}
-
-/* Animation */
-@keyframes fadeIn {
+@keyframes profileFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;

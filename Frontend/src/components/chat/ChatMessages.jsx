@@ -1,122 +1,197 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Check, Copy, Volume2, Square } from "lucide-react";
+import MarkdownRenderer from "./MarkdownRenderer";
 import "./ChatMessages.css";
 
-const ChatMessages = ({ messages, isSending }) => {
-  const bottomRef = useRef(null);
+const stripMarkdownForTTS = (text) => {
+  if (!text) return "";
+  return text
+    // Remove fenced code blocks (keep inner text or omit code syntax)
+    .replace(/```[\s\S]*?```/g, (block) =>
+      block.replace(/^```[^\n]*\n?/, "").replace(/```$/, "")
+    )
+    // Remove inline code backticks
+    .replace(/`([^`]+)`/g, "$1")
+    // Convert markdown images ![alt](url) -> alt
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    // Convert markdown links [text](url) -> text
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    // Remove headings (#, ##, ###, etc.)
+    .replace(/^#{1,6}\s+/gm, "")
+    // Remove blockquotes (>)
+    .replace(/^>\s?/gm, "")
+    // Remove horizontal rules
+    .replace(/^([-*_]){3,}\s*$/gm, "")
+    // Remove unordered list bullets (-, *, +) and ordered list numbers (1.)
+    .replace(/^\s*[-*+]\s+/gm, "")
+    .replace(/^\s*\d+\.\s+/gm, "")
+    // Remove bold/italic/strikethrough markers (*, _, ~)
+    .replace(/(\*\*|__|\*|_|~~)/g, "")
+    // Remove table pipes and separator lines
+    .replace(/\|/g, " ")
+    // Remove emojis and pictographs
+    .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "")
+    // Collapse extra whitespace/newlines
+    .replace(/\s+/g, " ")
+    .trim();
+};
 
-  // ✅ STATE ANDAR AAYEGA
+const ChatMessages = ({ messages, isSending, isLoadingMessages }) => {
+  const bottomRef = useRef(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
+  const [speakingIndex, setSpeakingIndex] = useState(null);
+  const utteranceRef = useRef(null);
+
+  const isStreaming = messages.some((m) => m.isStreaming);
+  const lastContent = messages[messages.length - 1]?.content || "";
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length, isSending]);
+    bottomRef.current?.scrollIntoView({ behavior: isStreaming ? "auto" : "smooth" });
+  }, [messages.length, lastContent, isSending, isLoadingMessages, isStreaming]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const handleToggleSpeak = (index, rawContent) => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+
+    // If this message is currently speaking, stop immediately and do NOT restart
+    if (speakingIndex === index) {
+      window.speechSynthesis.cancel();
+      utteranceRef.current = null;
+      setSpeakingIndex(null);
+      return;
+    }
+
+    // Cancel any other active utterance before starting the new one
+    window.speechSynthesis.cancel();
+    utteranceRef.current = null;
+
+    const cleanText = stripMarkdownForTTS(rawContent);
+    if (!cleanText) {
+      setSpeakingIndex(null);
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utteranceRef.current = utterance;
+    setSpeakingIndex(index);
+
+    utterance.onend = () => {
+      if (utteranceRef.current === utterance) {
+        utteranceRef.current = null;
+        setSpeakingIndex(null);
+      }
+    };
+
+    utterance.onerror = () => {
+      if (utteranceRef.current === utterance) {
+        utteranceRef.current = null;
+        setSpeakingIndex(null);
+      }
+    };
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  if (isLoadingMessages) {
+    return (
+      <div className="messages messages-skeleton" aria-busy="true" aria-label="Loading messages">
+        <div className="msg msg-user">
+          <div className="skeleton-bubble skeleton-shimmer skeleton-user" />
+        </div>
+        <div className="msg msg-ai">
+          <div className="skeleton-bubble skeleton-shimmer skeleton-ai-lg" />
+        </div>
+        <div className="msg msg-user">
+          <div className="skeleton-bubble skeleton-shimmer skeleton-user-sm" />
+        </div>
+        <div className="msg msg-ai">
+          <div className="skeleton-bubble skeleton-shimmer skeleton-ai-md" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="messages" aria-live="polite">
-      {messages.map((m, index) => (
-        <div key={index} className={`msg msg-${m.type}`}>
-          <div className="msg-role" aria-hidden="true">
-            {m.type === "user" ? "You" : "AI"}
-          </div>
+      {messages.map((m, index) => {
+        const isSpeaking = speakingIndex === index;
+        return (
+          <div key={m.id || index} className={`msg msg-${m.type}`}>
+            <div className="msg-role" aria-hidden="true">
+              {m.type === "user" ? "You" : "Aurora"}
+            </div>
 
-          <div className="msg-bubble">{m.content}</div>
-
-          <div
-            className="msg-actions"
-            role="group"
-            aria-label="Message actions"
-          >
-            {/* ✅ COPY BUTTON */}
-            <button
-              type="button"
-              aria-label="Copy message"
-              onClick={() => {
-                navigator.clipboard.writeText(m.content);
-
-                setCopiedIndex(index);      // 🔥 icon change
-                setTimeout(() => {
-                  setCopiedIndex(null);     // 🔥 revert back
-                }, 1500);
-              }}
-            >
-              {copiedIndex === index ? (
-                // ✅ CHECK ICON
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path d="M20 6L9 17l-5-5" />
-                </svg>
+            <div className={`msg-bubble ${m.isStreaming ? "streaming" : ""}`}>
+              {m.type === "ai" ? (
+                <MarkdownRenderer content={m.content} />
               ) : (
-                // 📋 COPY ICON
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
+                m.content
               )}
-            </button>
+              {m.isStreaming && <span className="stream-cursor" aria-hidden="true" />}
+            </div>
 
-            {m.role === "ai" && (
-              <>
-                <button type="button" aria-label="Like response">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M7 10v11" />
-                    <path d="M15 21H9a2 2 0 0 1-2-2v-9l5-7 1 1a2 2 0 0 1 .5 1.3V9h5a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2Z" />
-                  </svg>
-                </button>
-
-                <button type="button" aria-label="Dislike response">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M17 14V3" />
-                    <path d="M9 3h6a2 2 0 0 1 2 2v9l-5 7-1-1a2 2 0 0 1-.5-1.3V15H5a2 2 0 0 1-2-2l2-8a2 2 0 0 1 2-2Z" />
-                  </svg>
-                </button>
-
+            {!m.isStreaming && (
+              <div
+                className={`msg-actions ${isSpeaking ? "always-visible" : ""}`}
+                role="group"
+                aria-label="Message actions"
+              >
                 <button
                   type="button"
-                  aria-label="Speak message"
+                  aria-label="Copy message"
+                  title="Copy"
                   onClick={() => {
-                    try {
-                      const u = new SpeechSynthesisUtterance(m.content);
-                      speechSynthesis.speak(u);
-                    } catch {}
+                    navigator.clipboard.writeText(m.content);
+                    setCopiedIndex(index);
+                    setTimeout(() => {
+                      setCopiedIndex(null);
+                    }, 1500);
                   }}
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M5 8v8" />
-                    <path d="M8 4v16" />
-                    <path d="M12 2v20" />
-                    <path d="M19 5c1.5 2 1.5 12 0 14" />
-                    <path d="M16 8c.8 1 1 7 0 8" />
-                  </svg>
+                  {copiedIndex === index ? <Check size={14} /> : <Copy size={14} />}
                 </button>
 
-                <button type="button" aria-label="Regenerate">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M2 12A10 10 0 0 1 12 2c2.5 0 4.8 1 6.5 2.5L22 8" />
-                    <path d="M22 2v6h-6" />
-                    <path d="M22 12a10 10 0 0 1-10 10c-2.5 0-4.8-1-6.5-2.5L2 16" />
-                    <path d="M2 22v-6h6" />
-                  </svg>
-                </button>
-              </>
+                {m.type === "ai" && (
+                  <button
+                    type="button"
+                    className={isSpeaking ? "speaking-active" : ""}
+                    aria-label={isSpeaking ? "Stop reading aloud" : "Read aloud"}
+                    title={isSpeaking ? "Stop speaking" : "Read aloud"}
+                    onClick={() => handleToggleSpeak(index, m.content)}
+                  >
+                    {isSpeaking ? (
+                      <Square size={12} fill="currentColor" />
+                    ) : (
+                      <Volume2 size={14} />
+                    )}
+                  </button>
+                )}
+              </div>
             )}
           </div>
-        </div>
-      ))}
+        );
+      })}
 
-      {/* ✅ Thinking Indicator */}
-      {isSending && (
-        <div className="msg msg-ai pending">
-          <div className="msg-role" aria-hidden="true">
-            AI
-          </div>
-
-          <div className="msg-bubble typing">
-            <div className="thinking-text">Thinking…</div>
-
-            <div className="typing-dots" aria-label="AI is thinking">
-              <span />
-              <span />
-              <span />
-            </div>
+      {/* Sleek minimal borderless Thinking indicator */}
+      {isSending && !isStreaming && (
+        <div className="msg msg-ai pending" aria-label="Aurora is thinking">
+          <div className="thinking-inline">
+            <span className="thinking-mark" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 3L4 20H8.2L9.9 16H14.1L15.8 20H20L12 3ZM10.9 13.2L12 10.2L13.1 13.2H10.9Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+            <span className="thinking-shimmer-text">Thinking...</span>
           </div>
         </div>
       )}

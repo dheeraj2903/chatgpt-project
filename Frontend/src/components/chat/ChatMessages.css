@@ -5,137 +5,143 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    max-width: 820px;
-    padding: 16px 16px 40px 16px; /* ✅ Added padding for left, right & bottom breathing room */
-    box-sizing: border-box;       /* ✅ Ensures padding doesn't cause overflow */
-}
-
-/* Scrollbar hide (optional, as you had this) */
-.messages::-webkit-scrollbar {
-    display: none;
+    gap: 18px;
+    max-width: 740px;
+    padding: 20px 16px 28px 16px;
+    box-sizing: border-box;
 }
 
 .msg {
     display: flex;
     flex-direction: column;
-    max-width: 85%; /* ✅ Mobile me bubble max 85% width lega taaki visual gap rahe */
+    max-width: 86%;
     position: relative;
 }
 
 .msg-user {
-    align-self: flex-end; /* User message right me align hoga */
+    align-self: flex-end;
 }
 
 .msg-ai {
-    align-self: flex-start; /* AI message left me align hoga */
+    align-self: flex-start;
+    max-width: 92%;
 }
 
 .msg-role {
-    font-size: 0.65rem;
+    font-size: 0.66rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-text-muted, #7a7a7a);
+    letter-spacing: 0.06em;
+    color: #71717a;
     margin-bottom: 4px;
     font-weight: 600;
 }
 
-/* User label right align */
 .msg-user .msg-role {
     text-align: right;
 }
 
-/* Bubble styling refined */
+/* Bubble styling */
 .msg-bubble {
-    padding: 12px 16px;
-    border: 1px solid var(--color-border);
-    background: var(--color-bg-alt);
+    padding: 11px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #111114;
     border-radius: 16px;
-    line-height: 1.5;
-    white-space: pre-wrap;
+    line-height: 1.55;
     word-wrap: break-word;
-    font-size: var(--text-sm, 0.95rem);
+    font-size: 0.92rem;
 }
 
-/* Speach bubble style corners */
 .msg-user .msg-bubble {
-    background: linear-gradient(180deg, #1f1f1f, #161616);
+    white-space: pre-wrap;
+    background: #18181b;
     color: #fafafa;
-    border: 1px solid #2a2a2a;
-    border-bottom-right-radius: 4px; /* ✅ Chat bubble tail effect */
-}
-
-.minimal .msg-user .msg-bubble {
-    background: #111;
-    border-color: #2a2a2a;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom-right-radius: 4px;
 }
 
 .msg-ai .msg-bubble {
-    background: #0d0d0d;
-    border-color: #1e1e1e;
-    border-bottom-left-radius: 4px; /* ✅ Chat bubble tail effect */
-}
-
-.msg-ai.pending .msg-bubble {
-    display: inline-flex;
-    gap: 6px;
+    white-space: normal;
+    background: #111114;
+    border-color: rgba(255, 255, 255, 0.08);
+    border-bottom-left-radius: 4px;
+    animation: fadeIn 0.2s ease;
 }
 
 .msg-error .msg-bubble {
-    border-color: var(--color-danger);
-    color: var(--color-danger);
+    border-color: #f87171;
+    color: #fca5a5;
 }
 
-/* Actions bar shown on hover / focus */
+/* Streaming cursor */
+.stream-cursor {
+    display: inline-block;
+    width: 6px;
+    height: 14px;
+    margin-left: 4px;
+    vertical-align: text-bottom;
+    border-radius: 2px;
+    background: #e4e4e7;
+    animation: cursorPulse 0.8s infinite ease-in-out;
+}
+
+@keyframes cursorPulse {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+}
+
+/* Actions bar shown on hover / focus / active TTS */
 .msg-actions {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 8px;
+    margin-top: 7px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--transition-fast, 0.2s);
+    transition: opacity 0.18s ease;
 }
 
 .msg:hover .msg-actions,
-.msg:focus-within .msg-actions {
+.msg:focus-within .msg-actions,
+.msg-actions.always-visible {
     opacity: 1;
     pointer-events: auto;
 }
 
 .msg-actions button {
-    width: 30px;
-    height: 30px;
-    background: #0d0d0d;
-    border: 1px solid #1e1e1e;
+    width: 28px;
+    height: 28px;
+    background: #111114;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border-radius: 8px;
     cursor: pointer;
-    color: #6a6a6a;
+    color: #8e8ea0;
     padding: 0;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .msg-actions button:hover {
-    background: #151515;
-    color: #ffffff;
+    background: #18181b;
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #fafafa;
+}
+
+.msg-actions button.speaking-active {
+    background: #fafafa;
+    border-color: #fafafa;
+    color: #09090b;
+}
+
+.msg-actions button.speaking-active:hover {
+    background: #e4e4e7;
+    color: #09090b;
 }
 
 .msg-actions button:focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid #fafafa;
     outline-offset: 2px;
-}
-
-.msg-actions svg {
-    width: 16px;
-    height: 16px;
-    stroke-width: 1.75;
-}
-
-/* Subtle fade in for new AI messages */
-.msg-ai .msg-bubble {
-    animation: fadeIn .25s ease;
 }
 
 @keyframes fadeIn {
@@ -149,47 +155,85 @@
     }
 }
 
-/* Thinking dots animations */
-.typing-dots span {
-    width: 6px;
-    height: 6px;
-    background: currentColor;
-    opacity: .6;
-    border-radius: 50%;
-    animation: blink 1s infinite ease-in-out;
+/* Sleek minimal borderless Thinking indicator */
+.thinking-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 2px;
 }
 
-.typing-dots span:nth-child(2) {
-    animation-delay: .2s;
+.thinking-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #e4e4e7;
+    animation: markPulse 1.4s infinite ease-in-out;
 }
 
-.typing-dots span:nth-child(3) {
-    animation-delay: .4s;
+.thinking-shimmer-text {
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    background: linear-gradient(
+        90deg,
+        #71717a 0%,
+        #fafafa 50%,
+        #71717a 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: textShimmer 1.6s linear infinite;
 }
 
-.msg-ai.pending .typing {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--color-text-muted, #7a7a7a);
-}
-
-.thinking-text {
-  font-size: 0.8rem;
-  letter-spacing: 0.02em;
-  opacity: 0.8;
-}
-
-.typing-dots {
-  display: inline-flex;
-  gap: 6px;
-}
-
-@keyframes blink {
-    0%, 80%, 100% {
-        opacity: .2;
+@keyframes markPulse {
+    0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.94);
     }
-    40% {
+    50% {
         opacity: 1;
+        transform: scale(1.06);
     }
+}
+
+@keyframes textShimmer {
+    0% {
+        background-position: 200% center;
+    }
+    100% {
+        background-position: -200% center;
+    }
+}
+
+/* Message Skeleton Loaders */
+.skeleton-bubble {
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.skeleton-user {
+    width: 240px;
+    height: 44px;
+    border-bottom-right-radius: 4px;
+}
+
+.skeleton-user-sm {
+    width: 170px;
+    height: 42px;
+    border-bottom-right-radius: 4px;
+}
+
+.skeleton-ai-lg {
+    width: min(500px, 75vw);
+    height: 104px;
+    border-bottom-left-radius: 4px;
+}
+
+.skeleton-ai-md {
+    width: min(380px, 65vw);
+    height: 72px;
+    border-bottom-left-radius: 4px;
 }
