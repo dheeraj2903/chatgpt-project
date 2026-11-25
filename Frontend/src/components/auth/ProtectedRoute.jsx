@@ -1,7 +1,6 @@
-import { Outlet, Navigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 
-const ProtectedWrapper = ({ user }) => {
-
+const ProtectedRoute = ({ user }) => {
   if (user === null) {
     return (
       <div className="page-loader">
@@ -11,12 +10,10 @@ const ProtectedWrapper = ({ user }) => {
   }
 
   if (!user) {
-  return <HomeGuestView />;
-}
-
+    return <HomeGuestView />;
+  }
 
   return <Outlet context={{ user }} />;
 };
 
-
-export default ProtectedWrapper;
+export default ProtectedRoute;

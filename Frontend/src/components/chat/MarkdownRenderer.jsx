@@ -4,7 +4,7 @@ import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { Check, Copy } from "lucide-react";
-import "./MarkdownRenderer.css";
+import "./MarkdownRenderer.scss";
 
 const CodeBlock = ({ language, value }) => {
   const [copied, setCopied] = useState(false);

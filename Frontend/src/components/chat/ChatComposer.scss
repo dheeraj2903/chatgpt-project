@@ -1,0 +1,264 @@
+/* === Aurora Floating Command Composer === */
+.composer {
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    padding: 10px 0 20px;
+    display: flex;
+    justify-content: center;
+    background: linear-gradient(to top, rgba(9, 9, 11, 0.97) 50%, rgba(9, 9, 11, 0));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 10;
+}
+
+.composer-surface {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 740px;
+    width: 100%;
+    margin: 0 24px;
+    background: #111115;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 12px 14px 10px;
+    position: relative;
+    box-shadow:
+        0 10px 32px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.composer-surface:focus-within {
+    background: #141419;
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Attachment preview chip */
+.composer-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.attachment-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 8px 4px 6px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e4e4e7;
+    font-size: 0.76rem;
+    max-width: 240px;
+}
+
+.attachment-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    object-fit: cover;
+}
+
+.attachment-file-icon {
+    color: #a1a1aa;
+    flex-shrink: 0;
+}
+
+.attachment-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.attachment-remove {
+    background: transparent;
+    border: none;
+    color: #71717a;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 4px;
+}
+
+.attachment-remove:hover {
+    color: #fafafa;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Textarea */
+.composer-input {
+    width: 100%;
+    resize: none;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #fafafa;
+    font: inherit;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    max-height: 220px;
+    padding: 2px 2px 4px;
+}
+
+.composer-input::placeholder {
+    color: #71717a;
+}
+
+/* Bottom toolbar */
+.composer-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.composer-tools-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.composer-file-input {
+    display: none;
+}
+
+.attach-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    color: #a1a1aa;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.attach-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #fafafa;
+}
+
+/* AI Mode Pills */
+.mode-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 2px;
+    border-radius: 10px;
+}
+
+.mode-pill {
+    border: none;
+    background: transparent;
+    color: #71717a;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mode-pill:hover {
+    color: #e4e4e7;
+}
+
+.mode-pill.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fafafa;
+}
+
+.composer-tools-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.composer-kbd {
+    font-size: 0.72rem;
+    color: #52525b;
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(255, 255, 255, 0.02);
+    user-select: none;
+}
+
+/* Circular send & stop button */
+.send-btn.icon-btn {
+    --size: 32px;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fafafa;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #09090b;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
+    flex-shrink: 0;
+}
+
+.send-btn.icon-btn:hover:not(:disabled) {
+    background: #ffffff;
+    transform: translateY(-1px);
+}
+
+.send-btn.icon-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.send-btn.icon-btn:disabled {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #52525b;
+    cursor: default;
+}
+
+.send-btn.icon-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #fafafa, 0 0 0 4px #09090b;
+}
+
+.send-btn.icon-btn.stop-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fafafa;
+}
+
+.send-btn.icon-btn.stop-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+}
+
+.send-icon {
+    display: inline-flex;
+}
+
+@media (max-width: 600px) {
+    .composer { padding: 8px 0 16px; }
+    .composer-surface { margin: 0 12px; border-radius: 16px; padding: 10px 12px 8px; }
+    .composer-kbd { display: none; }
+}

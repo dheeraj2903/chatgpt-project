@@ -1,6 +1,6 @@
 import React from "react";
 import { Lock } from "lucide-react";
-import "./modal.css";
+import "./LoginRequiredModal.scss";
 
 const LoginRequiredModal = ({ isOpen, onClose, onLogin }) => {
   if (!isOpen) return null;

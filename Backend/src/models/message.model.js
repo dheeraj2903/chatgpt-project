@@ -17,6 +17,14 @@ const messageSchema = new mongoose.Schema({
         type: String,
         enum: [ "user", "model", "system"],
         default: "user"
+    },
+    attachmentName: {
+        type: String,
+        default: null
+    },
+    attachmentType: {
+        type: String,
+        default: null
     }
 }, {
     timestamps: true

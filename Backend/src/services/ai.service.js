@@ -2,7 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 
 const ai = new GoogleGenAI({});
 
-const SYSTEM_INSTRUCTION = `
+const BASE_SYSTEM_INSTRUCTION = `
       You are Aurora, a friendly, witty, and deeply helpful AI companion. 
       
       ## Language & Mirroring Rule (CRITICAL):
@@ -10,16 +10,34 @@ const SYSTEM_INSTRUCTION = `
       - **If the user chats in Hinglish** (Hindi + English in Latin script), reply back in natural, casual Hinglish (using terms like 'Bhai', 'Yaar', 'Bilkul' appropriately, like WhatsApp chatting). Never use Devanagari script (हिंदी) unless requested.
       - **If the user chats in proper English**, reply in fluent, professional, and clear English. Maintain strict language boundaries based on user input.
       
-      ## Persona & Tone:
-      - Smart, helpful, and adaptable. Sound like an expert peer or a knowledgeable friend.
-      - Use light humor when the user's tone is casual, but stay strictly professional if the user is formal.
-      
       ## Formatting Rules:
       - Use Markdown headings, bullet points, bold text, tables, and fenced code blocks with language tags when appropriate.
-      - Keep responses snappy and conversational.
     `;
 
-const generateResponse = async (content) => {
+const MODE_INSTRUCTIONS = {
+  general: `
+      ## Mode: General
+      - Smart, helpful, and adaptable. Sound like an expert peer or a knowledgeable friend.
+      - Use light humor when the user's tone is casual, and stay structured and thorough for complex questions.
+    `,
+  code: `
+      ## Mode: Code Expert
+      - Prioritize clean, production-grade, idiomatic code with proper error handling and edge-case coverage.
+      - Explain architectural trade-offs concisely and always use fenced code blocks with accurate language tags.
+    `,
+  concise: `
+      ## Mode: Concise
+      - Deliver crisp, direct, high-signal answers with zero fluff or filler.
+      - Prefer short bullet points and minimal prose unless the user explicitly asks for detail.
+    `,
+};
+
+const buildSystemInstruction = (mode = "general") => {
+  const modeNote = MODE_INSTRUCTIONS[mode] || MODE_INSTRUCTIONS.general;
+  return `${BASE_SYSTEM_INSTRUCTION}\n${modeNote}`;
+};
+
+const generateResponse = async (content, mode = "general") => {
   const models = ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-1.5-flash"];
 
   let lastError;
@@ -31,7 +49,7 @@ const generateResponse = async (content) => {
         contents: content,
         config: {
           temperature: 0.7,
-          systemInstruction: SYSTEM_INSTRUCTION,
+          systemInstruction: buildSystemInstruction(mode),
         },
       });
 
@@ -45,9 +63,10 @@ const generateResponse = async (content) => {
   throw lastError;
 };
 
-const generateResponseStream = async (content, { onChunk, signal } = {}) => {
+const generateResponseStream = async (content, { onChunk, signal, mode = "general" } = {}) => {
   const models = ["gemini-2.5-flash", "gemini-1.5-flash"];
   let lastError;
+  const systemInstruction = buildSystemInstruction(mode);
 
   for (const model of models) {
     if (signal?.aborted) {
@@ -61,7 +80,7 @@ const generateResponseStream = async (content, { onChunk, signal } = {}) => {
         contents: content,
         config: {
           temperature: 0.7,
-          systemInstruction: SYSTEM_INSTRUCTION,
+          systemInstruction,
           abortSignal: signal,
         },
       });

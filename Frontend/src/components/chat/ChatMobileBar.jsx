@@ -1,7 +1,7 @@
 // ChatMobileBar.jsx
 import React from 'react';
-import './ChatMobileBar.css';
-import './ChatLayout.css';
+import './ChatMobileBar.scss';
+import '../../pages/Home.scss';
 
 const ChatMobileBar = ({ onToggleSidebar, onNewChat }) => (
   <header className="chat-mobile-bar">

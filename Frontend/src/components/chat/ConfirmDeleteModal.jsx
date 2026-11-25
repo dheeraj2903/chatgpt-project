@@ -1,5 +1,5 @@
 import React from "react";
-import "./ConfirmDeleteModal.css";
+import "./ConfirmDeleteModal.scss";
 
 const ConfirmDeleteModal = ({ isOpen, onClose, onConfirm }) => {
   if (!isOpen) return null;

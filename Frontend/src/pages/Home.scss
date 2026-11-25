@@ -98,36 +98,98 @@
     color: #fca5a5;
 }
 
-/* Welcome (empty state) — compact ~15-20% tighter proportions */
+/* Welcome (empty state) — Luminous 3D Frosted Glass Orb + Compact Hero */
 .chat-welcome {
     flex: 1;
     width: 100%;
     max-width: 700px;
-    padding: 20px 20px 12px;
+    padding: 18px 20px 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     text-align: center;
     overflow-y: auto;
 }
 
-.chat-welcome .chip {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    color: #a1a1aa;
+/* 3D Frosted Iridescent Glass Orb */
+.aurora-orb-wrap {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: orbFloat 5.5s ease-in-out infinite;
+}
+
+.aurora-orb-glow {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 50% 50%,
+        rgba(186, 230, 253, 0.14) 0%,
+        rgba(226, 232, 240, 0.05) 45%,
+        transparent 72%
+    );
+    filter: blur(10px);
+    pointer-events: none;
+}
+
+.aurora-orb {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.16) 24%, transparent 52%),
+        radial-gradient(circle at 72% 76%, rgba(125, 211, 252, 0.28) 0%, transparent 55%),
+        conic-gradient(
+            from 200deg at 50% 50%,
+            rgba(226, 232, 240, 0.18),
+            rgba(186, 230, 253, 0.24),
+            rgba(255, 255, 255, 0.12),
+            rgba(148, 163, 184, 0.2),
+            rgba(226, 232, 240, 0.18)
+        ),
+        #101217;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        inset -6px -10px 18px rgba(0, 0, 0, 0.65),
+        inset 4px 6px 14px rgba(255, 255, 255, 0.28),
+        0 10px 28px rgba(0, 0, 0, 0.55),
+        0 0 22px rgba(186, 230, 253, 0.1);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+}
+
+.aurora-orb::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 13px;
+    width: 22px;
+    height: 11px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0));
+    transform: rotate(-24deg);
+    filter: blur(0.6px);
+}
+
+@keyframes orbFloat {
+    0%, 100% {
+        transform: translateY(0px) scale(1);
+    }
+    50% {
+        transform: translateY(-5px) scale(1.02);
+    }
 }
 
 .chat-welcome h1 {
-    font-size: clamp(1.85rem, 3.8vw, 2.5rem);
+    font-size: clamp(1.85rem, 3.8vw, 2.45rem);
     font-weight: 600;
     letter-spacing: -0.025em;
     margin: 0;
@@ -137,9 +199,22 @@
     color: transparent;
 }
 
+.chat-welcome .subtitle-pill {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: #a1a1aa;
+}
+
 .chat-welcome p {
-    margin: 0;
-    font-size: 0.88rem;
+    margin: 2px 0 0;
+    font-size: 0.86rem;
     color: #8e8ea0;
     max-width: 410px;
     line-height: 1.45;

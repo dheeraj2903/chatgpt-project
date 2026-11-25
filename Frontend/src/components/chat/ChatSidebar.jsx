@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./ChatSidebar.css";
+import "./ChatSidebar.scss";
 import ProfileMenu from "./ProfileMenu";
 import { Check, Pencil, Search, Trash2, X } from "lucide-react";
 

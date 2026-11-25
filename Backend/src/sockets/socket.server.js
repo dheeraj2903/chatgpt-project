@@ -67,9 +67,13 @@ const initSocketServer = (httpServer) => {
 
       const userIdStr = socket.user._id.toString();
       const chatIdStr = messagePayload?.chat?.toString();
-      const userContent = messagePayload?.content;
+      const userContent = (messagePayload?.content || "").trim();
+      const mode = messagePayload?.mode || "general";
+      const attachment = messagePayload?.attachment || null;
+      const isRegenerate = Boolean(messagePayload?.regenerate);
+      const editMessageId = messagePayload?.editMessageId || null;
 
-      if (!chatIdStr || !userContent) {
+      if (!chatIdStr || (!userContent && !attachment && !isRegenerate)) {
         socket.emit("ai-error", { message: "Invalid message payload" });
         return;
       }
@@ -93,30 +97,71 @@ const initSocketServer = (httpServer) => {
           return;
         }
 
-        console.time("USER MESSAGE");
+        let vectors = null;
+        let userMessageId = null;
 
-        const [message, vectors] = await Promise.all([
-          messageModel.create({
+        if (isRegenerate) {
+          const latestMsg = await messageModel
+            .findOne({ chat: chatIdStr })
+            .sort({ createdAt: -1 });
+          if (latestMsg && latestMsg.role === "model") {
+            await messageModel.deleteOne({ _id: latestMsg._id });
+          }
+          const lastUserMsg = await messageModel
+            .findOne({ chat: chatIdStr, role: "user" })
+            .sort({ createdAt: -1 });
+          const textForVector = lastUserMsg?.content || userContent || "context";
+          vectors = await aiService.generateVector(textForVector);
+        } else {
+          if (editMessageId) {
+            const targetMsg = await messageModel.findOne({
+              _id: editMessageId,
+              chat: chatIdStr,
+              user: socket.user._id,
+            });
+            if (targetMsg) {
+              await messageModel.deleteMany({
+                chat: chatIdStr,
+                createdAt: { $gte: targetMsg.createdAt },
+              });
+            }
+          }
+
+          const storedText =
+            userContent || (attachment?.name ? `Attached: ${attachment.name}` : "");
+
+          console.time("USER MESSAGE");
+          const [message, generatedVectors] = await Promise.all([
+            messageModel.create({
+              chat: chatIdStr,
+              user: socket.user._id,
+              content: storedText,
+              role: "user",
+              attachmentName: attachment?.name || null,
+              attachmentType: attachment?.mimeType || null,
+            }),
+            aiService.generateVector(storedText),
+          ]);
+          console.timeEnd("USER MESSAGE");
+
+          vectors = generatedVectors;
+          userMessageId = message._id.toString();
+
+          socket.emit("ai-user-saved", {
             chat: chatIdStr,
-            user: socket.user._id,
-            content: userContent,
-            role: "user",
-          }),
+            messageId: userMessageId,
+          });
 
-          aiService.generateVector(userContent),
-        ]);
-
-        console.timeEnd("USER MESSAGE");
-
-        createMemory({
-          vectors,
-          messageId: message._id.toString(),
-          metadata: {
-            chat: chatIdStr,
-            user: userIdStr,
-            text: userContent,
-          },
-        }).catch(console.error);
+          createMemory({
+            vectors,
+            messageId: userMessageId,
+            metadata: {
+              chat: chatIdStr,
+              user: userIdStr,
+              text: storedText,
+            },
+          }).catch(console.error);
+        }
 
         console.time("Memory + History");
 
@@ -141,10 +186,40 @@ const initSocketServer = (httpServer) => {
 
         console.timeEnd("Memory + History");
 
-        const stm = chatHistory.map((item) => {
+        const stm = chatHistory.map((item, idx) => {
+          const isLastUserMessage =
+            idx === chatHistory.length - 1 && item.role === "user";
+          const parts = [{ text: item.content }];
+
+          if (isLastUserMessage && attachment?.data && attachment?.mimeType) {
+            const isBinaryMultimodal =
+              attachment.mimeType.startsWith("image/") ||
+              attachment.mimeType === "application/pdf";
+
+            if (isBinaryMultimodal) {
+              parts.push({
+                inlineData: {
+                  mimeType: attachment.mimeType,
+                  data: attachment.data,
+                },
+              });
+            } else {
+              try {
+                const decodedText = Buffer.from(attachment.data, "base64").toString(
+                  "utf-8"
+                );
+                parts.push({
+                  text: `\n\n[Attached file: ${attachment.name}]\n\`\`\`\n${decodedText.slice(0, 24000)}\n\`\`\``,
+                });
+              } catch {
+                // Ignore malformed base64 text
+              }
+            }
+          }
+
           return {
             role: item.role,
-            parts: [{ text: item.content }],
+            parts,
           };
         });
 
@@ -170,6 +245,7 @@ const initSocketServer = (httpServer) => {
         const { text: responseText } = await aiService.generateResponseStream(
           [...ltm, ...stm],
           {
+            mode,
             signal: abortController.signal,
             onChunk: (chunk) => {
               socket.emit("ai-chunk", {
@@ -206,12 +282,14 @@ const initSocketServer = (httpServer) => {
           socket.emit("ai-done", {
             chat: chatIdStr,
             messageId: responseMessage._id.toString(),
+            userMessageId,
             content: responseText,
           });
         } else {
           socket.emit("ai-done", {
             chat: chatIdStr,
             messageId: null,
+            userMessageId,
             content: "",
           });
         }

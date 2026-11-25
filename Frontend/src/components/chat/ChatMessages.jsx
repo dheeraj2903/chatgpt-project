@@ -1,45 +1,41 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy, Volume2, Square } from "lucide-react";
+import { Check, Copy, FileText, Pencil, RotateCcw, Square, Volume2, X } from "lucide-react";
 import MarkdownRenderer from "./MarkdownRenderer";
-import "./ChatMessages.css";
+import "./ChatMessages.scss";
 
 const stripMarkdownForTTS = (text) => {
   if (!text) return "";
   return text
-    // Remove fenced code blocks (keep inner text or omit code syntax)
     .replace(/```[\s\S]*?```/g, (block) =>
       block.replace(/^```[^\n]*\n?/, "").replace(/```$/, "")
     )
-    // Remove inline code backticks
     .replace(/`([^`]+)`/g, "$1")
-    // Convert markdown images ![alt](url) -> alt
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    // Convert markdown links [text](url) -> text
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    // Remove headings (#, ##, ###, etc.)
     .replace(/^#{1,6}\s+/gm, "")
-    // Remove blockquotes (>)
     .replace(/^>\s?/gm, "")
-    // Remove horizontal rules
     .replace(/^([-*_]){3,}\s*$/gm, "")
-    // Remove unordered list bullets (-, *, +) and ordered list numbers (1.)
     .replace(/^\s*[-*+]\s+/gm, "")
     .replace(/^\s*\d+\.\s+/gm, "")
-    // Remove bold/italic/strikethrough markers (*, _, ~)
     .replace(/(\*\*|__|\*|_|~~)/g, "")
-    // Remove table pipes and separator lines
     .replace(/\|/g, " ")
-    // Remove emojis and pictographs
     .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "")
-    // Collapse extra whitespace/newlines
     .replace(/\s+/g, " ")
     .trim();
 };
 
-const ChatMessages = ({ messages, isSending, isLoadingMessages }) => {
+const ChatMessages = ({
+  messages,
+  isSending,
+  isLoadingMessages,
+  onRegenerate,
+  onEditMessage,
+}) => {
   const bottomRef = useRef(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [speakingIndex, setSpeakingIndex] = useState(null);
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [editText, setEditText] = useState("");
   const utteranceRef = useRef(null);
 
   const isStreaming = messages.some((m) => m.isStreaming);
@@ -60,7 +56,6 @@ const ChatMessages = ({ messages, isSending, isLoadingMessages }) => {
   const handleToggleSpeak = (index, rawContent) => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
 
-    // If this message is currently speaking, stop immediately and do NOT restart
     if (speakingIndex === index) {
       window.speechSynthesis.cancel();
       utteranceRef.current = null;
@@ -68,7 +63,6 @@ const ChatMessages = ({ messages, isSending, isLoadingMessages }) => {
       return;
     }
 
-    // Cancel any other active utterance before starting the new one
     window.speechSynthesis.cancel();
     utteranceRef.current = null;
 
@@ -99,6 +93,24 @@ const ChatMessages = ({ messages, isSending, isLoadingMessages }) => {
     window.speechSynthesis.speak(utterance);
   };
 
+  const startEditing = (index, content) => {
+    setEditingIndex(index);
+    setEditText(content);
+  };
+
+  const cancelEditing = () => {
+    setEditingIndex(null);
+    setEditText("");
+  };
+
+  const submitEdit = (index) => {
+    const trimmed = editText.trim();
+    if (!trimmed) return;
+    setEditingIndex(null);
+    setEditText("");
+    onEditMessage?.(index, trimmed);
+  };
+
   if (isLoadingMessages) {
     return (
       <div className="messages messages-skeleton" aria-busy="true" aria-label="Loading messages">
@@ -122,6 +134,9 @@ const ChatMessages = ({ messages, isSending, isLoadingMessages }) => {
     <div className="messages" aria-live="polite">
       {messages.map((m, index) => {
         const isSpeaking = speakingIndex === index;
+        const isEditing = editingIndex === index;
+        const isLatestAi = m.type === "ai" && index === messages.length - 1;
+
         return (
           <div key={m.id || index} className={`msg msg-${m.type}`}>
             <div className="msg-role" aria-hidden="true">
@@ -129,15 +144,71 @@ const ChatMessages = ({ messages, isSending, isLoadingMessages }) => {
             </div>
 
             <div className={`msg-bubble ${m.isStreaming ? "streaming" : ""}`}>
-              {m.type === "ai" ? (
+              {m.type === "user" && (m.attachmentPreview || m.attachmentName) && (
+                <div className="msg-attachment">
+                  {m.attachmentPreview ? (
+                    <img
+                      src={m.attachmentPreview}
+                      alt={m.attachmentName || "Attachment"}
+                      className="msg-attachment-img"
+                    />
+                  ) : (
+                    <div className="msg-attachment-badge">
+                      <FileText size={13} />
+                      <span>{m.attachmentName}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {isEditing ? (
+                <div className="msg-edit-box">
+                  <textarea
+                    className="msg-edit-textarea"
+                    value={editText}
+                    onChange={(e) => setEditText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        submitEdit(index);
+                      } else if (e.key === "Escape") {
+                        e.preventDefault();
+                        cancelEditing();
+                      }
+                    }}
+                    rows={2}
+                    autoFocus
+                  />
+                  <div className="msg-edit-actions">
+                    <button
+                      type="button"
+                      className="msg-edit-cancel"
+                      onClick={cancelEditing}
+                    >
+                      <X size={13} />
+                      <span>Cancel</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="msg-edit-save"
+                      onClick={() => submitEdit(index)}
+                      disabled={!editText.trim()}
+                    >
+                      <Check size={13} />
+                      <span>Save &amp; Send</span>
+                    </button>
+                  </div>
+                </div>
+              ) : m.type === "ai" ? (
                 <MarkdownRenderer content={m.content} />
               ) : (
                 m.content
               )}
+
               {m.isStreaming && <span className="stream-cursor" aria-hidden="true" />}
             </div>
 
-            {!m.isStreaming && (
+            {!m.isStreaming && !isEditing && (
               <div
                 className={`msg-actions ${isSpeaking ? "always-visible" : ""}`}
                 role="group"
@@ -158,20 +229,44 @@ const ChatMessages = ({ messages, isSending, isLoadingMessages }) => {
                   {copiedIndex === index ? <Check size={14} /> : <Copy size={14} />}
                 </button>
 
-                {m.type === "ai" && (
+                {m.type === "user" && !isSending && (
                   <button
                     type="button"
-                    className={isSpeaking ? "speaking-active" : ""}
-                    aria-label={isSpeaking ? "Stop reading aloud" : "Read aloud"}
-                    title={isSpeaking ? "Stop speaking" : "Read aloud"}
-                    onClick={() => handleToggleSpeak(index, m.content)}
+                    aria-label="Edit prompt"
+                    title="Edit prompt"
+                    onClick={() => startEditing(index, m.content)}
                   >
-                    {isSpeaking ? (
-                      <Square size={12} fill="currentColor" />
-                    ) : (
-                      <Volume2 size={14} />
-                    )}
+                    <Pencil size={13} />
                   </button>
+                )}
+
+                {m.type === "ai" && (
+                  <>
+                    <button
+                      type="button"
+                      className={isSpeaking ? "speaking-active" : ""}
+                      aria-label={isSpeaking ? "Stop reading aloud" : "Read aloud"}
+                      title={isSpeaking ? "Stop speaking" : "Read aloud"}
+                      onClick={() => handleToggleSpeak(index, m.content)}
+                    >
+                      {isSpeaking ? (
+                        <Square size={12} fill="currentColor" />
+                      ) : (
+                        <Volume2 size={14} />
+                      )}
+                    </button>
+
+                    {isLatestAi && !isSending && (
+                      <button
+                        type="button"
+                        aria-label="Regenerate response"
+                        title="Regenerate"
+                        onClick={onRegenerate}
+                      >
+                        <RotateCcw size={13} />
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             )}

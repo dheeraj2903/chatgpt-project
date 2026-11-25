@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { LogOut, ChevronsUpDown } from "lucide-react";
-import "./profile.css";
+import "./ProfileMenu.scss";
 
 const getInitials = (user) => {
   const first = user?.fullName?.firstName?.trim() || "";

@@ -6,7 +6,7 @@ import ChatMessages from "../components/chat/ChatMessages.jsx";
 import ChatComposer from "../components/chat/ChatComposer.jsx";
 import LoginRequiredModal from "../components/chat/LoginRequiredModal.jsx";
 import ConfirmDeleteModal from "../components/chat/ConfirmDeleteModal.jsx";
-import "../components/chat/ChatLayout.css";
+import "./Home.scss";
 
 import api from "../utils/api.js";
 import { io } from "socket.io-client";
@@ -70,6 +70,8 @@ const Home = () => {
   const [deleteChatId, setDeleteChatId] = useState(null);
   const [isLoadingChats, setIsLoadingChats] = useState(false);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  const [mode, setMode] = useState("general");
+  const [attachment, setAttachment] = useState(null);
 
   const composerInputRef = useRef(null);
   const activeChatIdRef = useRef(activeChatId);
@@ -90,6 +92,7 @@ const Home = () => {
     dispatch(selectChat(null));
     activeChatIdRef.current = null;
     setMessages([]);
+    setAttachment(null);
     setSidebarOpen(false);
     setTimeout(() => {
       composerInputRef.current?.focus();
@@ -145,10 +148,10 @@ const Home = () => {
       activeChatIdRef.current = null;
       setMessages([]);
 
-      toast.success("Logged out successfully");
+      toast.success("Signed out");
       navigate("/");
     } catch {
-      toast.error("Logout failed");
+      toast.error("Sign out failed");
     }
   };
 
@@ -180,6 +183,22 @@ const Home = () => {
 
     const tempSocket = io(import.meta.env.VITE_API_URL || "/", {
       withCredentials: true,
+    });
+
+    tempSocket.on("ai-user-saved", ({ chat, messageId }) => {
+      if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
+        return;
+      }
+      setMessages((prev) => {
+        const next = [...prev];
+        for (let i = next.length - 1; i >= 0; i -= 1) {
+          if (next[i].type === "user" && !next[i].id) {
+            next[i] = { ...next[i], id: messageId };
+            break;
+          }
+        }
+        return next;
+      });
     });
 
     tempSocket.on("ai-chunk", ({ chat, chunk }) => {
@@ -253,7 +272,9 @@ const Home = () => {
   const sendMessage = async (overrideText) => {
     const rawText = typeof overrideText === "string" ? overrideText : input;
     const trimmed = rawText.trim();
-    if (!trimmed || isSending) return;
+    const currentAttachment = typeof overrideText === "string" ? null : attachment;
+
+    if ((!trimmed && !currentAttachment) || isSending) return;
 
     if (!user) {
       setShowModal(true);
@@ -271,7 +292,7 @@ const Home = () => {
 
     if (!targetChatId) {
       try {
-        const title = buildChatTitle(trimmed);
+        const title = buildChatTitle(trimmed || currentAttachment?.name || "New Chat");
         const response = await api.post("/api/chat", { title });
         const createdChat = response.data.chat;
         targetChatId = createdChat._id;
@@ -290,21 +311,78 @@ const Home = () => {
       }
     }
 
+    const displayContent =
+      trimmed || (currentAttachment ? `Attached: ${currentAttachment.name}` : "");
+
     setMessages((prev) => [
       ...prev,
       {
         type: "user",
-        content: trimmed,
+        content: displayContent,
+        attachmentName: currentAttachment?.name || null,
+        attachmentPreview: currentAttachment?.previewUrl || null,
       },
     ]);
 
     if (typeof overrideText !== "string") {
       dispatch(setInput(""));
+      setAttachment(null);
     }
 
     socket.emit("ai-message", {
       chat: targetChatId,
-      content: trimmed,
+      content: displayContent,
+      mode,
+      attachment: currentAttachment
+        ? {
+            name: currentAttachment.name,
+            mimeType: currentAttachment.mimeType,
+            data: currentAttachment.data,
+          }
+        : null,
+    });
+  };
+
+  const handleRegenerate = () => {
+    if (isSending || !socket || !socket.connected || !activeChatIdRef.current) return;
+
+    const lastUserMessage = [...messages].reverse().find((m) => m.type === "user");
+    if (!lastUserMessage) return;
+
+    dispatch(sendingStarted());
+    setMessages((prev) => {
+      const last = prev[prev.length - 1];
+      return last && last.type === "ai" ? prev.slice(0, -1) : prev;
+    });
+
+    socket.emit("ai-message", {
+      chat: activeChatIdRef.current,
+      content: lastUserMessage.content,
+      mode,
+      regenerate: true,
+    });
+  };
+
+  const handleEditMessage = (index, newText) => {
+    if (isSending || !socket || !socket.connected || !activeChatIdRef.current) return;
+
+    const targetMessage = messages[index];
+    if (!targetMessage) return;
+
+    dispatch(sendingStarted());
+    setMessages((prev) => [
+      ...prev.slice(0, index),
+      {
+        type: "user",
+        content: newText,
+      },
+    ]);
+
+    socket.emit("ai-message", {
+      chat: activeChatIdRef.current,
+      content: newText,
+      mode,
+      editMessageId: targetMessage.id || null,
     });
   };
 
@@ -331,6 +409,7 @@ const Home = () => {
           id: m._id,
           type: m.role === "user" ? "user" : "ai",
           content: m.content,
+          attachmentName: m.attachmentName || null,
         }))
       );
     } catch {
@@ -376,7 +455,11 @@ const Home = () => {
       <main className="chat-main" role="main">
         {!activeChatId && !isLoadingMessages && messages.length === 0 ? (
           <div className="chat-welcome">
-            <div className="chip">Early Preview</div>
+            <div className="aurora-orb-wrap" aria-hidden="true">
+              <div className="aurora-orb-glow" />
+              <div className="aurora-orb" />
+            </div>
+
             <h1
               onClick={handleResetHome}
               className="welcome-title"
@@ -384,8 +467,11 @@ const Home = () => {
             >
               Aurora AI
             </h1>
+
+            <div className="subtitle-pill">Intelligent Workspace • Memory Enabled</div>
+
             <p>
-              Your intelligent workspace. Brainstorm ideas, analyze code, or explore answers in real time.
+              Brainstorm ideas, analyze code or files, and explore answers in real time.
             </p>
 
             <div className="starter-grid">
@@ -399,7 +485,7 @@ const Home = () => {
                     onClick={() => sendMessage(item.prompt)}
                   >
                     <span className="starter-icon" aria-hidden="true">
-                      <IconComponent size={18} />
+                      <IconComponent size={16} />
                     </span>
                     <span className="starter-text">
                       <span className="starter-title">{item.title}</span>
@@ -415,6 +501,8 @@ const Home = () => {
             messages={messages}
             isSending={isSending}
             isLoadingMessages={isLoadingMessages}
+            onRegenerate={handleRegenerate}
+            onEditMessage={handleEditMessage}
           />
         )}
 
@@ -431,6 +519,10 @@ const Home = () => {
           onStop={handleStopGeneration}
           isSending={isSending}
           inputRef={composerInputRef}
+          mode={mode}
+          setMode={setMode}
+          attachment={attachment}
+          setAttachment={setAttachment}
         />
       </main>
 

@@ -5,7 +5,7 @@ import Home from "./pages/Home";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
 
-import GuestWrapper from "./components/chat/GuestWrapper";
+import GuestRoute from "./components/auth/GuestRoute";
 import api from "./utils/api";
 
 const AppRoutes = () => {
@@ -48,18 +48,18 @@ const AppRoutes = () => {
         <Route
           path="/login"
           element={
-            <GuestWrapper user={user}>
+            <GuestRoute user={user}>
               <Login />
-            </GuestWrapper>
+            </GuestRoute>
           }
         />
 
         <Route
           path="/register"
           element={
-            <GuestWrapper user={user}>
+            <GuestRoute user={user}>
               <Register />
-            </GuestWrapper>
+            </GuestRoute>
           }
         />
       </Routes>

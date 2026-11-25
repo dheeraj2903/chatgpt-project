@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom";
 
-const GuestWrapper = ({ user, children }) => {
+const GuestRoute = ({ user, children }) => {
   // Agar logged in hai → login/register block
   if (user) {
     return <Navigate to="/" replace />;
@@ -9,4 +9,4 @@ const GuestWrapper = ({ user, children }) => {
   return children;
 };
 
-export default GuestWrapper;
+export default GuestRoute;

@@ -1,4 +1,4 @@
-@import url('./styles/theme.css');
+@use './styles/theme';
 
 * {
   box-sizing: border-box;
@@ -207,4 +207,48 @@ button.primary-btn {
     padding: 20px 16px;
     border-radius: 16px;
   }
+}
+
+/* ===== Sleek Minimal Sonner-Style Toasts ===== */
+.Toastify__toast-container {
+  width: auto !important;
+  max-width: 340px;
+  padding: 12px !important;
+}
+
+.Toastify__toast {
+  min-height: 40px !important;
+  padding: 9px 14px !important;
+  border-radius: 12px !important;
+  background: rgba(18, 18, 22, 0.92) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+  color: #f4f4f5 !important;
+  font-family: inherit !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  margin-bottom: 8px !important;
+}
+
+.Toastify__toast-body {
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.Toastify__toast-icon {
+  width: 16px !important;
+  margin-inline-end: 2px !important;
+}
+
+.aurora-toast-icon {
+  color: #e4e4e7;
+}
+
+.aurora-toast-icon.error {
+  color: #fca5a5;
 }
