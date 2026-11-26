@@ -6,23 +6,30 @@ const LoginRequiredModal = ({ isOpen, onClose, onLogin }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-box">
-        
-        <div className="modal-icon">
-          <Lock size={26} />
+    <div
+      className="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="login-required-title"
+      onClick={onClose}
+    >
+      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-icon" aria-hidden="true">
+          <Lock size={22} />
         </div>
 
-        <h2 className="gradient-text">Login Required</h2>
+        <h2 id="login-required-title" className="modal-title">
+          Login Required
+        </h2>
 
-        <p>Please login to create a new chat.</p>
+        <p>Please sign in to create a new chat and save your history.</p>
 
         <div className="modal-buttons">
-          <button className="login-btn" onClick={onLogin}>
-            Login
-          </button>
-          <button className="cancel-btn" onClick={onClose}>
+          <button type="button" className="cancel-btn" onClick={onClose}>
             Cancel
+          </button>
+          <button type="button" className="login-btn" onClick={onLogin}>
+            Login
           </button>
         </div>
       </div>

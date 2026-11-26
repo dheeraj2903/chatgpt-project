@@ -1,9 +1,5 @@
-/* Bottom placement inside sidebar */
+/* Bottom placement inside sidebar footer */
 .profile-menu {
-  margin-top: auto;
-  padding: 10px 12px 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: #09090b;
   position: relative;
 }
 
@@ -16,7 +12,7 @@
   background: transparent;
   border: 1px solid transparent;
   cursor: pointer;
-  color: #f4f4f5;
+  color: var(--color-text);
   padding: 7px 8px;
   border-radius: 10px;
   text-align: left;
@@ -24,17 +20,17 @@
 }
 
 .profile-trigger:hover {
-  background: #111114;
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--color-surface-hover);
+  border-color: var(--color-border);
 }
 
 .profile-avatar {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #27272a, #18181b);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fafafa;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-strong);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -61,7 +57,7 @@
 .profile-trigger-name {
   font-size: 0.82rem;
   font-weight: 500;
-  color: #fafafa;
+  color: var(--color-text-strong);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -69,14 +65,14 @@
 
 .profile-trigger-email {
   font-size: 0.7rem;
-  color: #71717a;
+  color: var(--color-text-subtle);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .profile-chevron {
-  color: #71717a;
+  color: var(--color-text-subtle);
   flex-shrink: 0;
 }
 
@@ -84,12 +80,14 @@
 .profile-dropdown {
   position: absolute;
   bottom: calc(100% + 6px);
-  left: 12px;
-  right: 12px;
-  background: #111114;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  left: 0;
+  right: 0;
+  background: var(--color-glass-strong);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--color-border-strong);
   border-radius: 12px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--color-shadow-dropdown);
   padding: 8px;
   z-index: 200;
   animation: profileFadeIn 0.14s ease;
@@ -110,7 +108,7 @@
 .profile-name {
   font-size: 0.84rem;
   font-weight: 600;
-  color: #fafafa;
+  color: var(--color-text-strong);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -118,7 +116,7 @@
 
 .profile-email {
   font-size: 0.72rem;
-  color: #8e8ea0;
+  color: var(--color-text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -127,7 +125,7 @@
 
 .profile-divider {
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--color-border);
   margin: 4px 0 6px;
 }
 
@@ -138,7 +136,7 @@
   border-radius: 8px;
   border: none;
   background: transparent;
-  color: #e4e4e7;
+  color: var(--color-text);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 500;
@@ -150,8 +148,8 @@
 }
 
 .logout-btn:hover {
-  background: rgba(239, 68, 68, 0.12);
-  color: #fca5a5;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
 }
 
 @keyframes profileFadeIn {
