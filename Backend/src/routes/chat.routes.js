@@ -17,6 +17,7 @@ router.get('/messages/:id', authUser, getMessages)
 
 
 /* PATCH /api/chat/:id */
+// [STUDY NOTE]: Auth-gated rename route — runs `authUser` to attach `req.user` before `renameChat` verifies ownership.
 router.patch('/:id', authUser, renameChat);
 
 

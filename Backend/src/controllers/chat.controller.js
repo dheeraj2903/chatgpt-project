@@ -38,6 +38,8 @@ const getChats = async (req, res) => {
   })
 }
 
+// [STUDY NOTE]: Chat ownership IDOR verification — scopes the chat lookup to both `chatId` and `req.user._id`
+// before fetching messages, preventing Insecure Direct Object Reference (IDOR) access to other users' chats.
 const getMessages = async (req, res) => {
     const chatId = req.params.id;
     const chat = await chatModel.findOne({ _id: chatId, user: req.user._id });
@@ -54,6 +56,8 @@ const getMessages = async (req, res) => {
     });
 }
 
+// [STUDY NOTE]: Atomic chat rename with IDOR check — `findOneAndUpdate` filters by `{ _id: chatId, user: userId }`
+// so only the authenticated owner can rename a chat via `PATCH /api/chat/:id`.
 const renameChat = async (req, res) => {
   const chatId = req.params.id;
   const userId = req.user._id;

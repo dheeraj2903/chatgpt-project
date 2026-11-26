@@ -18,6 +18,8 @@ const messageSchema = new mongoose.Schema({
         enum: [ "user", "model", "system"],
         default: "user"
     },
+    // [STUDY NOTE]: Attachment metadata fields — stores only file name and MIME type in MongoDB instead of raw base64
+    // payloads, keeping message documents lightweight while still rendering attachment badges in chat history.
     attachmentName: {
         type: String,
         default: null

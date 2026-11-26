@@ -14,6 +14,8 @@ const BASE_SYSTEM_INSTRUCTION = `
       - Use Markdown headings, bullet points, bold text, tables, and fenced code blocks with language tags when appropriate.
     `;
 
+// [STUDY NOTE]: Dynamic systemInstruction mode switching — maps user-selected modes ("general", "code", "concise")
+// to behavioral prompts and merges them with BASE_SYSTEM_INSTRUCTION so persona/output style adapts per request.
 const MODE_INSTRUCTIONS = {
   general: `
       ## Mode: General
@@ -63,6 +65,8 @@ const generateResponse = async (content, mode = "general") => {
   throw lastError;
 };
 
+// [STUDY NOTE]: Gemini token streaming with model fallback and cancellation — iterates over `generateContentStream`
+// chunks to emit real-time tokens via `onChunk`, while checking `AbortSignal` so `stop-generation` halts immediately.
 const generateResponseStream = async (content, { onChunk, signal, mode = "general" } = {}) => {
   const models = ["gemini-2.5-flash", "gemini-1.5-flash"];
   let lastError;

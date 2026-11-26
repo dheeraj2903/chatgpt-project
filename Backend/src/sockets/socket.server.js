@@ -46,6 +46,8 @@ const initSocketServer = (httpServer) => {
   io.on("connection", (socket) => {
     console.log("Connected:", socket.id, socket.user.email);
 
+    // [STUDY NOTE]: Per-socket AbortController — tracks the active Gemini stream so `stop-generation` or socket
+    // disconnect can abort in-flight generation cleanly without wasting tokens.
     let activeAbortController = null;
 
     socket.on("disconnect", (reason) => {
@@ -65,6 +67,8 @@ const initSocketServer = (httpServer) => {
     socket.on("ai-message", async (messagePayload) => {
       console.time("TOTAL");
 
+      // [STUDY NOTE]: Pinecone .toString() ID casting — converts Mongoose ObjectIds to plain strings so Pinecone
+      // vector IDs and metadata filters match reliably across chats without BSON serialization issues.
       const userIdStr = socket.user._id.toString();
       const chatIdStr = messagePayload?.chat?.toString();
       const userContent = (messagePayload?.content || "").trim();
@@ -85,6 +89,8 @@ const initSocketServer = (httpServer) => {
       activeAbortController = abortController;
 
       try {
+        // [STUDY NOTE]: WebSocket chat ownership IDOR check — ensures the authenticated socket user owns `chatIdStr`
+        // before loading history, querying vector memory, or persisting new messages.
         const ownedChat = await chatModel.findOne({
           _id: chatIdStr,
           user: socket.user._id,
@@ -165,6 +171,8 @@ const initSocketServer = (httpServer) => {
 
         console.time("Memory + History");
 
+        // [STUDY NOTE]: Cross-chat Pinecone vector memory + recent MongoDB history — fetches top-3 semantic memories
+        // scoped by `user: userIdStr` alongside the latest 20 messages of the current chat in parallel.
         const [memory, chatHistory] = await Promise.all([
           queryMemory({
             queryVector: vectors,
@@ -186,6 +194,8 @@ const initSocketServer = (httpServer) => {
 
         console.timeEnd("Memory + History");
 
+        // [STUDY NOTE]: Short-term memory & multimodal base64 parts — attaches binary images/PDFs to the latest user
+        // turn as Gemini `inlineData` parts, and decodes text/code files from base64 (capped at 24k chars).
         const stm = chatHistory.map((item, idx) => {
           const isLastUserMessage =
             idx === chatHistory.length - 1 && item.role === "user";
@@ -242,6 +252,8 @@ const initSocketServer = (httpServer) => {
 
         console.time("GEMINI");
 
+        // [STUDY NOTE]: Token streaming & abort wiring — passes `mode` and `abortController.signal` into Gemini's
+        // `generateResponseStream` and emits each token chunk to the client via `ai-chunk`.
         const { text: responseText } = await aiService.generateResponseStream(
           [...ltm, ...stm],
           {

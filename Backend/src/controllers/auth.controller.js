@@ -2,7 +2,7 @@ import userModel from "../models/user.model.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
-// 🚀 Automatic Switch: Render par ye true ho jayega, local par false
+// Automatic Switch: Render par ye true ho jayega, local par false
 const isProduction = process.env.NODE_ENV === "production";
 
 const registerUser = async (req, res) => {
