@@ -1,317 +1,333 @@
 /* Base layout */
 .chat-layout {
-  display: flex;
-  height: 100dvh;
-  background: var(--color-bg-gradient);
-  color: var(--color-text);
-  font-size: var(--text-base);
+    display: flex;
+    height: 100dvh;
+    background: var(--color-bg);
+    font-size: var(--text-base);
 }
 
 .chat-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100dvh;
-  padding-top: calc(52px + env(safe-area-inset-top, 0));
-  position: relative;
-  overflow: hidden;
-  background: transparent;
-}
-
-/* Desktop Corner Controls (visible when sidebar is collapsed) */
-.desktop-corner-bar {
-  display: none;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100dvh;
+    padding-top: calc(52px + env(safe-area-inset-top, 0));
+    position: relative;
+    overflow: hidden;
 }
 
 @media (min-width: 960px) {
-  .chat-main {
-    padding-top: 0;
-  }
-
-  .chat-layout {
-    flex-direction: row;
-  }
-
-  .desktop-corner-bar {
-    position: absolute;
-    top: 14px;
-    left: 16px;
-    z-index: 25;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-}
-
-.desktop-sidebar-open-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  border: 1px solid var(--color-border);
-  background: var(--color-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--color-text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-}
-
-.desktop-sidebar-open-btn:hover {
-  background: var(--color-surface-hover);
-  border-color: var(--color-border-strong);
-  color: var(--color-text-strong);
+    .chat-main {
+        padding-top: 0;
+    }
+    .chat-layout {
+        flex-direction: row;
+    }
 }
 
 @media (max-width: 959px) {
-  .chat-layout {
-    flex-direction: column;
-  }
+    .chat-layout {
+        flex-direction: column;
+    }
+}
+
+/* Obsidian & Silver-Ice Monochrome Theme */
+.chat-layout.minimal {
+    --color-bg: #09090b;
+    --color-bg-alt: #111114;
+    --color-surface: #09090b;
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-text: #f4f4f5;
+    --color-text-muted: #8e8ea0;
+    --color-accent: #fafafa;
+    background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(255, 255, 255, 0.03), transparent 65%),
+        #09090b;
+    color: var(--color-text);
+}
+
+.chat-layout.minimal .chat-main {
+    background: transparent;
+}
+
+.chat-layout.minimal .chat-mobile-bar {
+    background: rgba(9, 9, 11, 0.92);
+    backdrop-filter: blur(12px);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.chat-layout.minimal .chat-icon-btn {
+    background: #111114;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: var(--color-text);
+}
+
+.chat-layout.minimal .chat-icon-btn:hover {
+    background: #18181c;
+}
+
+.chat-layout.minimal .chat-sidebar {
+    background: #09090b;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.chat-layout.minimal .sidebar-header {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.chat-layout.minimal .msg-bubble {
+    background: #111114;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: var(--color-text);
+}
+
+.chat-layout.minimal .msg-user .msg-bubble {
+    background: #18181b;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #fafafa;
+}
+
+.chat-layout.minimal .msg-role {
+    color: #71717a;
+}
+
+.chat-layout.minimal .msg-error .msg-bubble {
+    border-color: #f87171;
+    color: #fca5a5;
 }
 
 /* Welcome (empty state) — Luminous 3D Frosted Glass Orb + Compact Hero */
 .chat-welcome {
-  flex: 1;
-  width: 100%;
-  max-width: 700px;
-  padding: 18px 20px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  text-align: center;
-  overflow-y: auto;
+    flex: 1;
+    width: 100%;
+    max-width: 700px;
+    padding: 18px 20px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    overflow-y: auto;
 }
 
 /* 3D Frosted Iridescent Glass Orb */
 .aurora-orb-wrap {
-  position: relative;
-  width: 76px;
-  height: 76px;
-  margin-bottom: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: orbFloat 5.5s ease-in-out infinite;
+    position: relative;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: orbFloat 5.5s ease-in-out infinite;
 }
 
 .aurora-orb-glow {
-  position: absolute;
-  inset: -14px;
-  border-radius: 50%;
-  background: var(--color-orb-glow);
-  filter: blur(10px);
-  pointer-events: none;
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 50% 50%,
+        rgba(186, 230, 253, 0.14) 0%,
+        rgba(226, 232, 240, 0.05) 45%,
+        transparent 72%
+    );
+    filter: blur(10px);
+    pointer-events: none;
 }
 
 .aurora-orb {
-  position: relative;
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.16) 24%, transparent 52%),
-    radial-gradient(circle at 72% 76%, rgba(125, 211, 252, 0.28) 0%, transparent 55%),
-    conic-gradient(
-      from 200deg at 50% 50%,
-      rgba(226, 232, 240, 0.18),
-      rgba(186, 230, 253, 0.24),
-      rgba(255, 255, 255, 0.12),
-      rgba(148, 163, 184, 0.2),
-      rgba(226, 232, 240, 0.18)
-    ),
-    #101217;
-  border: 1px solid var(--color-border-strong);
-  box-shadow: var(--color-orb-shadow);
-  backdrop-filter: blur(10px);
-  overflow: hidden;
-}
-
-[data-theme="light"] .aurora-orb {
-  background:
-    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.45) 26%, transparent 54%),
-    radial-gradient(circle at 72% 76%, rgba(56, 189, 248, 0.35) 0%, transparent 58%),
-    conic-gradient(
-      from 200deg at 50% 50%,
-      rgba(226, 232, 240, 0.7),
-      rgba(186, 230, 253, 0.65),
-      rgba(255, 255, 255, 0.85),
-      rgba(148, 163, 184, 0.5),
-      rgba(226, 232, 240, 0.7)
-    ),
-    #e2e8f0;
+    position: relative;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.16) 24%, transparent 52%),
+        radial-gradient(circle at 72% 76%, rgba(125, 211, 252, 0.28) 0%, transparent 55%),
+        conic-gradient(
+            from 200deg at 50% 50%,
+            rgba(226, 232, 240, 0.18),
+            rgba(186, 230, 253, 0.24),
+            rgba(255, 255, 255, 0.12),
+            rgba(148, 163, 184, 0.2),
+            rgba(226, 232, 240, 0.18)
+        ),
+        #101217;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        inset -6px -10px 18px rgba(0, 0, 0, 0.65),
+        inset 4px 6px 14px rgba(255, 255, 255, 0.28),
+        0 10px 28px rgba(0, 0, 0, 0.55),
+        0 0 22px rgba(186, 230, 253, 0.1);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
 }
 
 .aurora-orb::after {
-  content: "";
-  position: absolute;
-  top: 8px;
-  left: 13px;
-  width: 22px;
-  height: 11px;
-  border-radius: 50%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
-  transform: rotate(-24deg);
-  filter: blur(0.6px);
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 13px;
+    width: 22px;
+    height: 11px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0));
+    transform: rotate(-24deg);
+    filter: blur(0.6px);
 }
 
 @keyframes orbFloat {
-  0%, 100% {
-    transform: translateY(0px) scale(1);
-  }
-  50% {
-    transform: translateY(-5px) scale(1.02);
-  }
+    0%, 100% {
+        transform: translateY(0px) scale(1);
+    }
+    50% {
+        transform: translateY(-5px) scale(1.02);
+    }
 }
 
 .chat-welcome h1 {
-  font-size: clamp(1.85rem, 3.8vw, 2.45rem);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  margin: 0;
-  background: var(--color-heading-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+    font-size: clamp(1.85rem, 3.8vw, 2.45rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    margin: 0;
+    background: linear-gradient(135deg, #ffffff 30%, #d4d4d8 68%, #71717a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
 }
 
 .chat-welcome .subtitle-pill {
-  background: var(--color-glass);
-  border: 1px solid var(--color-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: var(--color-text-muted);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: #a1a1aa;
 }
 
 .chat-welcome p {
-  margin: 2px 0 0;
-  font-size: 0.86rem;
-  color: var(--color-text-muted);
-  max-width: 410px;
-  line-height: 1.45;
+    margin: 2px 0 0;
+    font-size: 0.86rem;
+    color: #8e8ea0;
+    max-width: 410px;
+    line-height: 1.45;
 }
 
 /* 2x2 Starter Prompt Cards — compact */
 .starter-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  width: 100%;
-  max-width: 600px;
-  margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 600px;
+    margin-top: 8px;
 }
 
 @media (max-width: 640px) {
-  .starter-grid {
-    grid-template-columns: 1fr;
-  }
+    .starter-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .starter-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  text-align: left;
-  padding: 11px 13px;
-  border-radius: 12px;
-  background: var(--color-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
-  cursor: pointer;
-  font: inherit;
-  box-shadow: var(--shadow-xs);
-  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #111114;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e4e4e7;
+    cursor: pointer;
+    font: inherit;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
 
 .starter-card:hover {
-  background: var(--color-surface-hover);
-  border-color: var(--color-border-strong);
-  transform: translateY(-1px);
+    background: #16161a;
+    border-color: rgba(255, 255, 255, 0.18);
+    transform: translateY(-1px);
 }
 
 .starter-card:active {
-  transform: translateY(0);
+    transform: translateY(0);
 }
 
 .starter-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: var(--color-input-bg);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e4e4e7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
 .starter-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
 }
 
 .starter-title {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--color-text-strong);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fafafa;
 }
 
 .starter-desc {
-  font-size: 0.73rem;
-  color: var(--color-text-subtle);
-  line-height: 1.32;
+    font-size: 0.73rem;
+    color: #71717a;
+    line-height: 1.32;
 }
 
 /* Shimmer Skeleton Animation */
 @keyframes auroraShimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    var(--color-shimmer-1) 25%,
-    var(--color-shimmer-2) 50%,
-    var(--color-shimmer-1) 75%
-  );
-  background-size: 200% 100%;
-  animation: auroraShimmer 1.5s infinite ease-in-out;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.03) 25%,
+        rgba(255, 255, 255, 0.07) 50%,
+        rgba(255, 255, 255, 0.03) 75%
+    );
+    background-size: 200% 100%;
+    animation: auroraShimmer 1.5s infinite ease-in-out;
 }
 
 /* Scrollbar styling */
 .chat-layout.minimal .messages::-webkit-scrollbar {
-  width: 8px;
+    width: 8px;
 }
 
 .chat-layout.minimal .messages::-webkit-scrollbar-track {
-  background: transparent;
+    background: transparent;
 }
 
 .chat-layout.minimal .messages::-webkit-scrollbar-thumb {
-  background: var(--color-scrollbar);
-  border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
 }
 
 .chat-layout.minimal .messages::-webkit-scrollbar-thumb:hover {
-  background: var(--color-scrollbar-hover);
+    background: rgba(255, 255, 255, 0.18);
 }

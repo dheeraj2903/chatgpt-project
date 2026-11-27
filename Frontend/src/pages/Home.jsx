@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Code2, FileText, Lightbulb, PanelLeftOpen, Sparkles } from "lucide-react";
+import { Code2, FileText, Lightbulb, Sparkles } from "lucide-react";
 import ChatMobileBar from "../components/chat/ChatMobileBar.jsx";
 import ChatSidebar from "../components/chat/ChatSidebar.jsx";
 import ChatMessages from "../components/chat/ChatMessages.jsx";
 import ChatComposer from "../components/chat/ChatComposer.jsx";
 import LoginRequiredModal from "../components/chat/LoginRequiredModal.jsx";
 import ConfirmDeleteModal from "../components/chat/ConfirmDeleteModal.jsx";
-import ThemeToggle from "../components/common/ThemeToggle.jsx";
 import "./Home.scss";
 
 import api from "../utils/api.js";
@@ -65,7 +64,6 @@ const Home = () => {
 
   const [user, setUser] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [messages, setMessages] = useState([]);
   const [socket, setSocket] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -443,8 +441,6 @@ const Home = () => {
         onRenameChat={handleRenameChat}
         isLoadingChats={isLoadingChats}
         open={sidebarOpen}
-        desktopCollapsed={!desktopSidebarOpen}
-        onToggleDesktopSidebar={() => setDesktopSidebarOpen((prev) => !prev)}
         user={user}
         handleLogout={handleLogout}
         onLogoClick={handleResetHome}
@@ -457,20 +453,6 @@ const Home = () => {
       />
 
       <main className="chat-main" role="main">
-        {!desktopSidebarOpen && (
-          <div className="desktop-corner-bar">
-            <button
-              type="button"
-              className="desktop-sidebar-open-btn"
-              onClick={() => setDesktopSidebarOpen(true)}
-              aria-label="Expand sidebar"
-              title="Expand sidebar"
-            >
-              <PanelLeftOpen size={16} />
-            </button>
-            <ThemeToggle />
-          </div>
-        )}
         {!activeChatId && !isLoadingMessages && messages.length === 0 ? (
           <div className="chat-welcome">
             <div className="aurora-orb-wrap" aria-hidden="true">

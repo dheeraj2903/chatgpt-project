@@ -1,40 +1,32 @@
 .confirm-overlay {
   position: fixed;
   inset: 0;
-  background: var(--color-modal-overlay);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
   z-index: 999;
 }
 
 .confirm-modal {
-  background: var(--color-glass-strong);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--color-border-strong);
-  border-radius: 16px;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
   padding: 22px;
-  width: 100%;
-  max-width: 330px;
-  color: var(--color-text);
-  box-shadow: var(--color-shadow-card);
+  width: 320px;
+  color: #fafafa;
   animation: fadeIn 0.18s ease;
 }
 
 .confirm-modal h3 {
   margin: 0 0 8px;
   font-size: 1.05rem;
-  color: var(--color-text-strong);
 }
 
 .confirm-modal p {
   margin: 0 0 18px;
-  font-size: 0.88rem;
-  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  color: #aaa;
 }
 
 .confirm-actions {
@@ -43,37 +35,31 @@
   gap: 10px;
 }
 
-.confirm-actions .cancel-btn {
+.cancel-btn {
   background: transparent;
-  border: 1px solid var(--color-border-strong);
-  color: var(--color-text);
+  border: 1px solid #2a2a2a;
+  color: #ddd;
   padding: 8px 14px;
-  border-radius: 9px;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 500;
+  border-radius: 8px;
   cursor: pointer;
 }
 
-.confirm-actions .cancel-btn:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text-strong);
+.cancel-btn:hover {
+  background: #1a1a1a;
+  color: #8d8888;
 }
 
-.confirm-actions .delete-btn {
-  background: var(--color-danger);
+.delete-btn {
+  background: #ff4d4d;
   border: none;
-  color: #ffffff;
+  color: white;
   padding: 8px 14px;
-  border-radius: 9px;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
+  border-radius: 8px;
   cursor: pointer;
 }
 
-.confirm-actions .delete-btn:hover {
-  opacity: 0.9;
+.delete-btn:hover {
+  background: #ff2f2f;
 }
 
 @keyframes fadeIn {
