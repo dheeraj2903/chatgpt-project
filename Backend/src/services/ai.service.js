@@ -108,11 +108,11 @@ const generateResponseStream = async (content, { onChunk, signal, mode = "genera
         return { text: fullText, aborted: true };
       }
       lastError = err;
-      console.log(`${model} stream failed:`, err?.message || err);
+      console.error("[GEMINI ERROR]", `${model} stream failed:`, err?.message || err);
     }
   }
 
-  throw lastError;
+  throw lastError || new Error("All Gemini models failed to respond");
 };
 
 const generateVector = async (content) => {

@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { toast } from "react-toastify";
 import api from "../utils/api";
+import AuthLayout from "../components/auth/AuthLayout.jsx";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -13,6 +15,7 @@ const Register = () => {
     password: "",
   });
 
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
@@ -27,7 +30,7 @@ const Register = () => {
     setSubmitting(true);
 
     try {
-      const res = await api.post(
+      await api.post(
         "/api/auth/register",
         {
           email: form.email,
@@ -42,7 +45,7 @@ const Register = () => {
 
       localStorage.setItem("wasLoggedIn", "true");
 
-      toast.success("Account created ");
+      toast.success("Account created");
 
       navigate("/");
     } catch (err) {
@@ -55,78 +58,99 @@ const Register = () => {
   }
 
   return (
-    <div className="center-min-h-screen auth-page-bg">
-      <div className="auth-card premium-card">
-        <header className="auth-header">
-          <h1 className="gradient-text">Create account</h1>
-          <p className="auth-sub">Start your AI journey</p>
-        </header>
+    <AuthLayout
+      title="Create your account"
+      subtitle="Start your AI journey"
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <div className="pill-input-wrap">
+          <span className="pill-input-icon" aria-hidden="true">
+            <Mail size={16} />
+          </span>
+          <input
+            id="register-email"
+            type="email"
+            name="email"
+            placeholder="Email address"
+            aria-label="Email address"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
+        </div>
 
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <div className="field-group">
-            <label>Email</label>
+        <div className="grid-2">
+          <div className="pill-input-wrap">
+            <span className="pill-input-icon" aria-hidden="true">
+              <User size={16} />
+            </span>
             <input
-              type="email"
-              name="email"
-              placeholder="you@example.com"
-              value={form.email}
+              id="register-first-name"
+              type="text"
+              name="firstName"
+              placeholder="First Name"
+              aria-label="First Name"
+              value={form.firstName}
               onChange={handleChange}
               required
             />
           </div>
 
-          <div className="grid-2">
-            <div className="field-group">
-              <label>First Name</label>
-              <input
-                type="text"
-                name="firstName"
-                placeholder="John"
-                value={form.firstName}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="field-group">
-              <label>Last Name</label>
-              <input
-                type="text"
-                name="lastName"
-                placeholder="Doe"
-                value={form.lastName}
-                onChange={handleChange}
-              />
-            </div>
-          </div>
-
-          <div className="field-group">
-            <label>Password</label>
+          <div className="pill-input-wrap">
+            <span className="pill-input-icon" aria-hidden="true">
+              <User size={16} />
+            </span>
             <input
-              type="password"
-              name="password"
-              placeholder="Create a strong password"
-              value={form.password}
+              id="register-last-name"
+              type="text"
+              name="lastName"
+              placeholder="Last Name"
+              aria-label="Last Name"
+              value={form.lastName}
               onChange={handleChange}
-              required
-              minLength={6}
             />
           </div>
+        </div>
 
+        <div className="pill-input-wrap has-toggle">
+          <span className="pill-input-icon" aria-hidden="true">
+            <Lock size={16} />
+          </span>
+          <input
+            id="register-password"
+            type={showPassword ? "text" : "password"}
+            name="password"
+            placeholder="Password"
+            aria-label="Password"
+            value={form.password}
+            onChange={handleChange}
+            required
+            minLength={6}
+          />
           <button
-            type="submit"
-            className="primary-btn premium-btn"
-            disabled={submitting}
+            type="button"
+            className="password-toggle-btn"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            title={showPassword ? "Hide password" : "Show password"}
           >
-            {submitting ? "Creating..." : "Create Account"}
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
-        </form>
+        </div>
 
-        <p className="auth-alt">
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
-      </div>
-    </div>
+        <button
+          type="submit"
+          className="primary-btn premium-btn"
+          disabled={submitting}
+        >
+          {submitting ? "Creating..." : "Create Account"}
+        </button>
+      </form>
+
+      <p className="auth-alt">
+        Already have an account? <Link to="/login">Sign in</Link>
+      </p>
+    </AuthLayout>
   );
 };
 

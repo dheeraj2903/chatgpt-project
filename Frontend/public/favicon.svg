@@ -1,7 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#09090b" stroke="rgba(255,255,255,0.2)" stroke-width="3" />
+  <defs>
+    <linearGradient id="auroraBg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181b" />
+      <stop offset="100%" stop-color="#09090b" />
+    </linearGradient>
+    <linearGradient id="auroraPrism" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#e4e4e7" />
+      <stop offset="100%" stop-color="#a1a1aa" />
+    </linearGradient>
+    <linearGradient id="auroraRing" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#d4d4d8" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.6" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#auroraBg)" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
+  <circle cx="32" cy="32" r="21" stroke="url(#auroraRing)" stroke-width="1.5" />
   <path
-    d="M32 13L15 50H23.5L27.2 41H36.8L40.5 50H49L32 13ZM29.4 34.5L32 27.5L34.6 34.5H29.4Z"
-    fill="#fafafa"
+    d="M32 13L47 47H40.2L35.4 35.8L32 27.6L28.6 35.8L23.8 47H17L32 13Z"
+    fill="url(#auroraPrism)"
+  />
+  <path
+    d="M25.2 38.5H38.8L36.7 33.8H27.3L25.2 38.5Z"
+    fill="#09090b"
+    fill-opacity="0.55"
   />
 </svg>

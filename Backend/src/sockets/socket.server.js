@@ -9,6 +9,7 @@ import { createMemory, queryMemory } from "../services/vector.service.js";
 
 const initSocketServer = (httpServer) => {
   const io = new Server(httpServer, {
+    maxHttpBufferSize: 10 * 1024 * 1024, // 10 MB so PDF/image base64 attachments up to 5 MB are not dropped
     cors: {
       origin: ["http://localhost:5173", 
         "https://chatgpt-project-duvl.onrender.com"
@@ -201,21 +202,31 @@ const initSocketServer = (httpServer) => {
             idx === chatHistory.length - 1 && item.role === "user";
           const parts = [{ text: item.content }];
 
-          if (isLastUserMessage && attachment?.data && attachment?.mimeType) {
+          if (isLastUserMessage && attachment?.data) {
+            const isPdf =
+              attachment.mimeType === "application/pdf" ||
+              attachment.name?.toLowerCase().endsWith(".pdf");
+            const resolvedMimeType = isPdf
+              ? "application/pdf"
+              : attachment.mimeType || "text/plain";
+            const cleanBase64 = String(attachment.data)
+              .replace(/^data:[^;]+;base64,/, "")
+              .trim();
+
             const isBinaryMultimodal =
-              attachment.mimeType.startsWith("image/") ||
-              attachment.mimeType === "application/pdf";
+              resolvedMimeType.startsWith("image/") ||
+              resolvedMimeType === "application/pdf";
 
             if (isBinaryMultimodal) {
               parts.push({
                 inlineData: {
-                  mimeType: attachment.mimeType,
-                  data: attachment.data,
+                  data: cleanBase64,
+                  mimeType: resolvedMimeType,
                 },
               });
             } else {
               try {
-                const decodedText = Buffer.from(attachment.data, "base64").toString(
+                const decodedText = Buffer.from(cleanBase64, "base64").toString(
                   "utf-8"
                 );
                 parts.push({
@@ -254,19 +265,39 @@ const initSocketServer = (httpServer) => {
 
         // [STUDY NOTE]: Token streaming & abort wiring — passes `mode` and `abortController.signal` into Gemini's
         // `generateResponseStream` and emits each token chunk to the client via `ai-chunk`.
-        const { text: responseText } = await aiService.generateResponseStream(
-          [...ltm, ...stm],
-          {
-            mode,
-            signal: abortController.signal,
-            onChunk: (chunk) => {
-              socket.emit("ai-chunk", {
-                chat: chatIdStr,
-                chunk,
-              });
-            },
+        let responseText = "";
+        try {
+          const streamResult = await aiService.generateResponseStream(
+            [...ltm, ...stm],
+            {
+              mode,
+              signal: abortController.signal,
+              onChunk: (chunk) => {
+                socket.emit("ai-chunk", {
+                  chat: chatIdStr,
+                  chunk,
+                });
+              },
+            }
+          );
+          responseText = streamResult?.text || "";
+        } catch (geminiErr) {
+          console.timeEnd("GEMINI");
+          if (abortController.signal.aborted || geminiErr?.name === "AbortError") {
+            socket.emit("ai-done", {
+              chat: chatIdStr,
+              messageId: null,
+              content: "",
+            });
+            return;
           }
-        );
+          console.error("[GEMINI ERROR]", geminiErr);
+          socket.emit("ai-error", {
+            message: geminiErr?.message || "Failed to process request with AI",
+            chat: chatIdStr,
+          });
+          return;
+        }
 
         console.timeEnd("GEMINI");
 

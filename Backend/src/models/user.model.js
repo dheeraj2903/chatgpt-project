@@ -19,6 +19,14 @@ const userSchema = new mongoose.Schema({
 
     password: {
         type: String
+    },
+    resetOtp: {
+        type: String,
+        select: false
+    },
+    resetOtpExpiry: {
+        type: Date,
+        select: false
     }
 },
     {

@@ -262,3 +262,128 @@
     .composer-surface { margin: 0 12px; border-radius: 16px; padding: 10px 12px 8px; }
     .composer-kbd { display: none; }
 }
+
+@media (max-width: 420px) {
+    .composer-surface { margin: 0 10px; padding: 10px 10px 8px; }
+    .composer-tools-left { gap: 6px; }
+    .mode-pill { padding: 4px 7px; font-size: 0.7rem; }
+}
+
+
+/* ===== Additive Light Mode ===== */
+[data-theme="light"] {
+    .composer {
+        background: linear-gradient(to top, rgba(248, 250, 252, 0.96) 50%, rgba(248, 250, 252, 0));
+    }
+
+    .composer-surface {
+        background: rgba(255, 255, 255, 0.85);
+        border-color: rgba(9, 9, 11, 0.12);
+        box-shadow:
+            0 10px 30px rgba(15, 23, 42, 0.08),
+            inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .composer-surface:focus-within {
+        background: #ffffff;
+        border-color: rgba(9, 9, 11, 0.26);
+        box-shadow:
+            0 12px 34px rgba(15, 23, 42, 0.11),
+            0 0 0 1px rgba(9, 9, 11, 0.08);
+    }
+
+    .attachment-chip {
+        background: rgba(9, 9, 11, 0.05);
+        border-color: rgba(9, 9, 11, 0.1);
+        color: #09090b;
+    }
+
+    .attachment-file-icon {
+        color: #52525b;
+    }
+
+    .attachment-remove:hover {
+        color: #09090b;
+        background: rgba(9, 9, 11, 0.08);
+    }
+
+    .composer-input {
+        color: #09090b;
+    }
+
+    .composer-input::placeholder {
+        color: #71717a;
+    }
+
+    .composer-toolbar {
+        border-top-color: rgba(9, 9, 11, 0.08);
+    }
+
+    .attach-btn {
+        background: rgba(9, 9, 11, 0.04);
+        border-color: rgba(9, 9, 11, 0.1);
+        color: #52525b;
+    }
+
+    .attach-btn:hover {
+        background: rgba(9, 9, 11, 0.08);
+        border-color: rgba(9, 9, 11, 0.18);
+        color: #09090b;
+    }
+
+    .mode-pills {
+        background: rgba(9, 9, 11, 0.04);
+        border-color: rgba(9, 9, 11, 0.08);
+    }
+
+    .mode-pill {
+        color: #52525b;
+    }
+
+    .mode-pill:hover {
+        color: #09090b;
+    }
+
+    .mode-pill.active {
+        background: #ffffff;
+        color: #09090b;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .composer-kbd {
+        color: #52525b;
+        border-color: rgba(9, 9, 11, 0.1);
+        background: rgba(9, 9, 11, 0.03);
+    }
+
+    .send-btn.icon-btn {
+        background: #09090b;
+        border-color: #09090b;
+        color: #ffffff;
+    }
+
+    .send-btn.icon-btn:hover:not(:disabled) {
+        background: #27272a;
+    }
+
+    .send-btn.icon-btn:disabled {
+        background: rgba(9, 9, 11, 0.08);
+        border-color: rgba(9, 9, 11, 0.1);
+        color: #a1a1aa;
+    }
+
+    .send-btn.icon-btn:focus-visible {
+        box-shadow: 0 0 0 2px #09090b, 0 0 0 4px #f8fafc;
+    }
+
+    .send-btn.icon-btn.stop-btn {
+        background: rgba(9, 9, 11, 0.1);
+        border-color: rgba(9, 9, 11, 0.2);
+        color: #09090b;
+    }
+
+    .send-btn.icon-btn.stop-btn:hover {
+        background: rgba(9, 9, 11, 0.16);
+        border-color: rgba(9, 9, 11, 0.3);
+    }
+}

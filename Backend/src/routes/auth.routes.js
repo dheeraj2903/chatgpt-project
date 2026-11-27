@@ -1,15 +1,24 @@
 import express from "express";
-import { getMe, loginUser, logoutUser, registerUser } from "../controllers/auth.controller.js";
+import {
+  forgotPassword,
+  getMe,
+  loginUser,
+  logoutUser,
+  registerUser,
+  resetPassword,
+} from "../controllers/auth.controller.js";
 import { authUser } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-router.post("/register", registerUser)
-router.post("/login", loginUser)
+router.post("/register", registerUser);
+router.post("/login", loginUser);
+router.post("/forgot-password", forgotPassword);
+router.post("/reset-password", resetPassword);
 
-/* GET /api/chat/me*/
-router.get("/me", authUser, getMe)
+/* GET /api/auth/me */
+router.get("/me", authUser, getMe);
 
-router.post('/logout', authUser, logoutUser)
+router.post("/logout", authUser, logoutUser);
 
 export default router;

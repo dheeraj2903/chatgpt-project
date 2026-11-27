@@ -2,8 +2,10 @@
 import React from 'react';
 import './ChatMobileBar.scss';
 import '../../pages/Home.scss';
+import ThemeToggle from '../common/ThemeToggle.jsx';
+import AuroraLogo from '../common/AuroraLogo.jsx';
 
-const ChatMobileBar = ({ onToggleSidebar, onNewChat }) => (
+const ChatMobileBar = ({ onToggleSidebar }) => (
   <header className="chat-mobile-bar">
     <button className="chat-icon-btn" onClick={onToggleSidebar} aria-label="Toggle chat history">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -12,13 +14,13 @@ const ChatMobileBar = ({ onToggleSidebar, onNewChat }) => (
         <line x1="4" x2="20" y1="18" y2="18" />
       </svg>
     </button>
-    <h1 className="chat-app-title">Chat</h1>
-    <button className="chat-icon-btn" onClick={onNewChat} aria-label="New chat">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <line x1="12" y1="5" x2="12" y2="19" />
-        <line x1="5" x2="19" y1="12" y2="12" />
-      </svg>
-    </button>
+    <div className="chat-app-title">
+      <AuroraLogo size={18} className="chat-mobile-logo" />
+      <span>Aurora AI</span>
+    </div>
+    <div className="chat-mobile-actions">
+      <ThemeToggle />
+    </div>
   </header>
 );
 

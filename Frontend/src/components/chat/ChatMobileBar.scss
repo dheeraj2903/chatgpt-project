@@ -18,12 +18,35 @@
 
 .chat-app-title {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-size: 0.98rem;
+    font-weight: 700;
     flex: 1;
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
     color: #ffffff;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
+    min-width: 0;
+}
+
+.chat-app-title span {
+    background: linear-gradient(180deg, #ffffff 20%, #9ca3af 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.chat-mobile-logo {
+    flex-shrink: 0;
+}
+
+.chat-mobile-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 .chat-icon-btn {
@@ -55,5 +78,37 @@
 @media (min-width: 960px) {
     .chat-mobile-bar {
         display: none;
+    }
+}
+
+
+/* ===== Additive Light Mode ===== */
+[data-theme="light"] {
+    .chat-mobile-bar {
+        border-bottom-color: rgba(9, 9, 11, 0.1);
+        background: rgba(255, 255, 255, 0.8);
+    }
+
+    .chat-app-title {
+        color: #09090b;
+    }
+
+    .chat-app-title span {
+        background: linear-gradient(180deg, #09090b 20%, #4b5563 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .chat-icon-btn {
+        background: #ffffff;
+        border-color: rgba(9, 9, 11, 0.12);
+        color: #09090b;
+    }
+
+    .chat-icon-btn:hover {
+        background: #f1f5f9;
+        color: #09090b;
+        border-color: rgba(9, 9, 11, 0.22);
     }
 }

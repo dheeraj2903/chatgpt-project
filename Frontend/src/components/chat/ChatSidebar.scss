@@ -44,15 +44,31 @@
   gap: 8px;
 }
 
-.sidebar-header h2 {
-  margin: 0;
-  font-size: 0.96rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  background: linear-gradient(135deg, #ffffff 40%, #a1a1aa 100%);
+.sidebar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.sidebar-brand span {
+  background: linear-gradient(180deg, #ffffff 20%, #9ca3af 100%);
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.sidebar-brand-logo {
+  color: #ffffff;
+  flex-shrink: 0;
 }
 
 /* New Chat Button */
@@ -297,5 +313,106 @@
 @media (min-width: 960px) {
   .sidebar-backdrop {
     display: none;
+  }
+}
+
+
+.sidebar-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ===== Additive Light Mode ===== */
+[data-theme="light"] {
+  .sidebar-brand,
+  .sidebar-brand-logo {
+    color: #09090b;
+  }
+
+  .sidebar-brand span {
+    background: linear-gradient(180deg, #09090b 20%, #4b5563 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .sidebar-header h2 {
+    background: linear-gradient(135deg, #09090b 40%, #52525b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .small-btn {
+    background: #09090b;
+    color: #ffffff;
+    border-color: #09090b;
+  }
+
+  .small-btn:hover {
+    background: #27272a;
+  }
+
+  .sidebar-search-input {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(9, 9, 11, 0.12);
+    color: #09090b;
+  }
+
+  .sidebar-search-input::placeholder {
+    color: #71717a;
+  }
+
+  .sidebar-search-input:focus {
+    background: #ffffff;
+    border-color: rgba(9, 9, 11, 0.28);
+  }
+
+  .sidebar-search-clear:hover {
+    color: #09090b;
+  }
+
+  .chat-list::-webkit-scrollbar-thumb {
+    background: rgba(9, 9, 11, 0.12);
+  }
+
+  .chat-list-item-row:hover {
+    background: rgba(9, 9, 11, 0.04);
+    border-color: rgba(9, 9, 11, 0.08);
+  }
+
+  .chat-list-item-row.active {
+    background: #ffffff;
+    border-color: rgba(9, 9, 11, 0.14);
+  }
+
+  .chat-select-btn {
+    color: #09090b;
+  }
+
+  .chat-action-btn:hover,
+  .chat-action-btn.confirm:hover {
+    background: rgba(9, 9, 11, 0.08);
+    color: #09090b;
+  }
+
+  .delete-chat-btn:hover {
+    background: rgba(220, 38, 38, 0.1);
+    color: #dc2626;
+  }
+
+  .chat-rename-input {
+    background: #ffffff;
+    color: #09090b;
+    border-color: rgba(9, 9, 11, 0.25);
+  }
+
+  .sidebar-skeleton-item {
+    border-color: rgba(9, 9, 11, 0.08);
+  }
+
+  .sidebar-backdrop {
+    background: rgba(15, 23, 42, 0.28);
   }
 }

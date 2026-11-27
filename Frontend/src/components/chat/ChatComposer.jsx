@@ -58,15 +58,16 @@ const ChatComposer = ({
       return;
     }
 
-    const mimeType = file.type || "text/plain";
+    const isPdf = file.type === "application/pdf" || file.name?.toLowerCase().endsWith(".pdf");
+    const mimeType = isPdf ? "application/pdf" : file.type || "text/plain";
     const reader = new FileReader();
     reader.onload = () => {
       const result = String(reader.result || "");
-      const base64 = result.includes(",") ? result.split(",")[1] : result;
+      const cleanBase64 = result.replace(/^data:[^;]+;base64,/, "").trim();
       setAttachment({
         name: file.name,
         mimeType,
-        data: base64,
+        data: cleanBase64,
         previewUrl: mimeType.startsWith("image/") ? result : null,
       });
     };
@@ -157,10 +158,6 @@ const ChatComposer = ({
           </div>
 
           <div className="composer-tools-right">
-            <span className="composer-kbd" aria-hidden="true">
-              ↵
-            </span>
-
             {isSending ? (
               <button
                 type="button"

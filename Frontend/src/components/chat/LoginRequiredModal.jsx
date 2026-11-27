@@ -1,27 +1,43 @@
 import React from "react";
-import { Lock } from "lucide-react";
+import { Lock, X } from "lucide-react";
 import "./LoginRequiredModal.scss";
 
 const LoginRequiredModal = ({ isOpen, onClose, onLogin }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-box">
-        
-        <div className="modal-icon">
-          <Lock size={26} />
+    <div
+      className="modal-overlay"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="login-required-title"
+    >
+      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          className="modal-close-btn"
+          onClick={onClose}
+          aria-label="Close modal"
+        >
+          <X size={16} />
+        </button>
+
+        <div className="modal-icon" aria-hidden="true">
+          <Lock size={18} strokeWidth={2} />
         </div>
 
-        <h2 className="gradient-text">Login Required</h2>
+        <h2 id="login-required-title" className="modal-title">
+          Login Required
+        </h2>
 
-        <p>Please login to create a new chat.</p>
+        <p>Sign in to create new chats and save your conversation history.</p>
 
         <div className="modal-buttons">
-          <button className="login-btn" onClick={onLogin}>
+          <button type="button" className="login-btn" onClick={onLogin}>
             Login
           </button>
-          <button className="cancel-btn" onClick={onClose}>
+          <button type="button" className="cancel-btn" onClick={onClose}>
             Cancel
           </button>
         </div>

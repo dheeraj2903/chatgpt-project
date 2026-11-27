@@ -164,3 +164,57 @@
     transform: translateY(0);
   }
 }
+
+
+/* ===== Additive Light Mode ===== */
+[data-theme="light"] {
+  .profile-menu {
+    border-top-color: rgba(9, 9, 11, 0.1);
+    background: rgba(255, 255, 255, 0.85);
+  }
+
+  .profile-trigger {
+    color: #09090b;
+  }
+
+  .profile-trigger:hover {
+    background: rgba(9, 9, 11, 0.04);
+    border-color: rgba(9, 9, 11, 0.08);
+  }
+
+  .profile-avatar {
+    background: #09090b;
+    border-color: rgba(9, 9, 11, 0.16);
+    color: #ffffff;
+  }
+
+  .profile-trigger-name,
+  .profile-name {
+    color: #09090b;
+  }
+
+  .profile-trigger-email,
+  .profile-email,
+  .profile-chevron {
+    color: #52525b;
+  }
+
+  .profile-dropdown {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(9, 9, 11, 0.12);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+  }
+
+  .profile-divider {
+    background: rgba(9, 9, 11, 0.08);
+  }
+
+  .logout-btn {
+    color: #09090b;
+  }
+
+  .logout-btn:hover {
+    background: rgba(220, 38, 38, 0.1);
+    color: #dc2626;
+  }
+}

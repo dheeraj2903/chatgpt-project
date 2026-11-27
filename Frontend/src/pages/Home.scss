@@ -1,7 +1,9 @@
 /* Base layout */
 .chat-layout {
     display: flex;
+    width: 100%;
     height: 100dvh;
+    overflow-x: hidden;
     background: var(--color-bg);
     font-size: var(--text-base);
 }
@@ -122,21 +124,22 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    animation: orbFloat 5.5s ease-in-out infinite;
+    animation: orbFloat 3.5s ease-in-out infinite;
 }
 
 .aurora-orb-glow {
     position: absolute;
-    inset: -14px;
+    inset: -16px;
     border-radius: 50%;
     background: radial-gradient(
         circle at 50% 50%,
-        rgba(186, 230, 253, 0.14) 0%,
-        rgba(226, 232, 240, 0.05) 45%,
+        rgba(186, 230, 253, 0.18) 0%,
+        rgba(226, 232, 240, 0.06) 45%,
         transparent 72%
     );
-    filter: blur(10px);
+    filter: blur(11px);
     pointer-events: none;
+    animation: orbGlowBreath 3.5s ease-in-out infinite;
 }
 
 .aurora-orb {
@@ -184,7 +187,18 @@
         transform: translateY(0px) scale(1);
     }
     50% {
-        transform: translateY(-5px) scale(1.02);
+        transform: translateY(-12px) scale(1.03);
+    }
+}
+
+@keyframes orbGlowBreath {
+    0%, 100% {
+        opacity: 0.72;
+        transform: scale(0.95);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.08);
     }
 }
 
@@ -233,6 +247,21 @@
 @media (max-width: 640px) {
     .starter-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .chat-welcome {
+        padding: 14px 14px 8px;
+        gap: 8px;
+    }
+
+    .chat-welcome p {
+        font-size: 0.82rem;
+    }
+
+    .starter-card {
+        padding: 11px 12px;
     }
 }
 
@@ -330,4 +359,129 @@
 
 .chat-layout.minimal .messages::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.18);
+}
+
+
+/* ===== Additive Light Mode (only active when data-theme="light") ===== */
+[data-theme="light"] {
+    .chat-layout.minimal {
+        --color-bg: #f8fafc;
+        --color-bg-alt: #ffffff;
+        --color-surface: #ffffff;
+        --color-border: rgba(9, 9, 11, 0.1);
+        --color-text: #09090b;
+        --color-text-muted: #52525b;
+        --color-accent: #09090b;
+        background: #f8fafc;
+        color: #09090b;
+    }
+
+    .chat-layout.minimal .chat-mobile-bar {
+        background: rgba(255, 255, 255, 0.8);
+        border-color: rgba(9, 9, 11, 0.1);
+    }
+
+    .chat-layout.minimal .chat-icon-btn {
+        background: #ffffff;
+        border-color: rgba(9, 9, 11, 0.12);
+        color: #09090b;
+    }
+
+    .chat-layout.minimal .chat-icon-btn:hover {
+        background: #f1f5f9;
+    }
+
+    .chat-layout.minimal .chat-sidebar {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-color: rgba(9, 9, 11, 0.1);
+    }
+
+    .chat-layout.minimal .sidebar-header {
+        border-color: rgba(9, 9, 11, 0.1);
+    }
+
+    .chat-layout.minimal .msg-bubble {
+        background: #ffffff;
+        border-color: rgba(9, 9, 11, 0.1);
+        color: #09090b;
+    }
+
+    .chat-layout.minimal .msg-user .msg-bubble {
+        background: #09090b;
+        border-color: #09090b;
+        color: #ffffff;
+    }
+
+    .chat-layout.minimal .msg-role {
+        color: #52525b;
+    }
+
+    .chat-layout.minimal .msg-error .msg-bubble {
+        border-color: #dc2626;
+        color: #dc2626;
+    }
+
+    .chat-welcome h1 {
+        background: linear-gradient(135deg, #09090b 30%, #3f3f46 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .chat-welcome .subtitle-pill {
+        background: rgba(255, 255, 255, 0.8);
+        border-color: rgba(9, 9, 11, 0.1);
+        color: #3f3f46;
+    }
+
+    .chat-welcome p {
+        color: #52525b;
+    }
+
+    .starter-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-color: rgba(9, 9, 11, 0.1);
+        color: #09090b;
+    }
+
+    .starter-card:hover {
+        background: #ffffff;
+        border-color: rgba(9, 9, 11, 0.2);
+    }
+
+    .starter-icon {
+        background: rgba(9, 9, 11, 0.05);
+        border-color: rgba(9, 9, 11, 0.1);
+        color: #09090b;
+    }
+
+    .starter-title {
+        color: #09090b;
+    }
+
+    .starter-desc {
+        color: #52525b;
+    }
+
+    .skeleton-shimmer {
+        background: linear-gradient(
+            90deg,
+            rgba(9, 9, 11, 0.04) 25%,
+            rgba(9, 9, 11, 0.09) 50%,
+            rgba(9, 9, 11, 0.04) 75%
+        );
+        background-size: 200% 100%;
+    }
+
+    .chat-layout.minimal .messages::-webkit-scrollbar-thumb {
+        background: rgba(9, 9, 11, 0.15);
+    }
+
+    .chat-layout.minimal .messages::-webkit-scrollbar-thumb:hover {
+        background: rgba(9, 9, 11, 0.25);
+    }
 }

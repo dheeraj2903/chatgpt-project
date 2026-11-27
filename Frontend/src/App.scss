@@ -6,6 +6,7 @@
 
 html, body {
   height: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -87,14 +88,7 @@ a:hover {
   font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-
-/* Gradient Heading */
-.gradient-text {
-  background: linear-gradient(135deg, #ffffff 35%, #a1a1aa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #ffffff;
 }
 
 /* Subtitle */
@@ -112,10 +106,63 @@ a:hover {
   gap: 16px;
 }
 
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 440px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
 .field-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #a1a1aa;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.password-toggle-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.auth-theme-toggle {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 3;
 }
 
 .field-group label {
@@ -167,21 +214,21 @@ button.primary-btn {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Premium gradient button */
+/* Solid crisp white submit button */
 .premium-btn {
   width: 100%;
   margin-top: 8px;
-  background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
-  color: #09090b;
+  background: #ffffff;
+  color: #000000;
   border: none;
-  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.08);
 }
 
 .premium-btn:hover {
-  background: #ffffff;
+  background: #f4f4f5;
   transform: translateY(-1.5px);
-  box-shadow: 
-    0 4px 20px rgba(255, 255, 255, 0.16),
+  box-shadow:
+    0 4px 20px rgba(255, 255, 255, 0.18),
     0 2px 4px rgba(255, 255, 255, 0.1);
 }
 
@@ -251,4 +298,106 @@ button.primary-btn {
 
 .aurora-toast-icon.error {
   color: #fca5a5;
+}
+
+
+/* ===== Additive Light Mode (only active when data-theme="light") ===== */
+[data-theme="light"] {
+  body {
+    background: #f8fafc;
+    color: #09090b;
+    color-scheme: light;
+  }
+
+  a {
+    color: #18181b;
+  }
+
+  a:hover {
+    color: #09090b;
+  }
+
+  .auth-page-bg {
+    background:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(9, 9, 11, 0.03), transparent 65%),
+      linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  }
+
+  .premium-card {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(9, 9, 11, 0.1);
+    box-shadow:
+      0 10px 35px rgba(15, 23, 42, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .auth-header h1 {
+    color: #09090b;
+  }
+
+  .auth-sub,
+  .auth-alt {
+    color: #52525b;
+  }
+
+  .field-group label {
+    color: #3f3f46;
+  }
+
+  .field-group:focus-within label {
+    color: #09090b;
+  }
+
+  .auth-form input {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(9, 9, 11, 0.14);
+    color: #09090b;
+  }
+
+  .auth-form input::placeholder {
+    color: rgba(9, 9, 11, 0.4);
+  }
+
+  .auth-form input:focus {
+    background: #ffffff;
+    border-color: rgba(9, 9, 11, 0.35);
+    box-shadow:
+      0 0 0 1px rgba(9, 9, 11, 0.14),
+      0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .password-toggle-btn {
+    color: #52525b;
+  }
+
+  .password-toggle-btn:hover {
+    color: #09090b;
+    background: rgba(9, 9, 11, 0.06);
+  }
+
+  .premium-btn {
+    background: #09090b;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(9, 9, 11, 0.16);
+  }
+
+  .premium-btn:hover {
+    background: #18181b;
+    box-shadow: 0 6px 20px rgba(9, 9, 11, 0.22);
+  }
+
+  .Toastify__toast {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid rgba(9, 9, 11, 0.1) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+    color: #09090b !important;
+  }
+
+  .aurora-toast-icon {
+    color: #09090b;
+  }
+
+  .aurora-toast-icon.error {
+    color: #dc2626;
+  }
 }

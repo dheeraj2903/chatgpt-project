@@ -1,6 +1,8 @@
 import { useState } from "react";
 import "./ChatSidebar.scss";
 import ProfileMenu from "./ProfileMenu";
+import ThemeToggle from "../common/ThemeToggle.jsx";
+import AuroraLogo from "../common/AuroraLogo.jsx";
 import { Check, Pencil, Search, Trash2, X } from "lucide-react";
 
 const ChatSidebar = ({
@@ -56,12 +58,21 @@ const ChatSidebar = ({
       aria-label="Previous chats"
     >
       <div className="sidebar-header">
-        <h2 onClick={onLogoClick} style={{ cursor: "pointer" }}>
-          Aurora AI
-        </h2>
-        <button type="button" className="small-btn" onClick={onNewChat}>
-          New
+        <button
+          type="button"
+          className="sidebar-brand"
+          onClick={onLogoClick}
+          aria-label="Aurora AI Home"
+        >
+          <AuroraLogo size={20} className="sidebar-brand-logo" />
+          <span>Aurora AI</span>
         </button>
+        <div className="sidebar-header-actions">
+          <ThemeToggle />
+          <button type="button" className="small-btn" onClick={onNewChat}>
+            New
+          </button>
+        </div>
       </div>
 
       <div className="sidebar-search-wrap">

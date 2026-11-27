@@ -72,3 +72,31 @@
     transform: scale(1);
   }
 }
+
+
+/* ===== Additive Light Mode ===== */
+[data-theme="light"] {
+  .confirm-overlay {
+    background: rgba(15, 23, 42, 0.35);
+  }
+
+  .confirm-modal {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(9, 9, 11, 0.12);
+    color: #09090b;
+  }
+
+  .confirm-modal p {
+    color: #52525b;
+  }
+
+  .cancel-btn {
+    border-color: rgba(9, 9, 11, 0.16);
+    color: #09090b;
+  }
+
+  .cancel-btn:hover {
+    background: rgba(9, 9, 11, 0.06);
+    color: #09090b;
+  }
+}
