@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import './App.scss'
 import AppRoutes from './AppRoutes'
 import { ToastContainer } from "react-toastify";
@@ -5,6 +6,11 @@ import { Check, AlertCircle, Info } from "lucide-react";
 import "react-toastify/dist/ReactToastify.css";
 
 function App() {
+  useEffect(() => {
+    const baseUrl = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+    fetch(`${baseUrl}/api/health`).catch(() => {});
+  }, []);
+
   return (
     <>
       <AppRoutes />

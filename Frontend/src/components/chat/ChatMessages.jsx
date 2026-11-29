@@ -28,6 +28,7 @@ const ChatMessages = ({
   messages,
   isSending,
   isLoadingMessages,
+  agentStatus,
   onRegenerate,
   onEditMessage,
 }) => {
@@ -73,6 +74,20 @@ const ChatMessages = ({
     }
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
+    const hasDevanagari = /[\u0900-\u097F]/.test(cleanText);
+    const targetLang = hasDevanagari ? "hi-IN" : "en-IN";
+    utterance.lang = targetLang;
+
+    const voices = window.speechSynthesis.getVoices?.() || [];
+    const matchingVoice =
+      voices.find((v) => v.lang?.toLowerCase() === targetLang.toLowerCase()) ||
+      voices.find((v) =>
+        v.lang?.toLowerCase().startsWith(targetLang.split("-")[0].toLowerCase())
+      );
+    if (matchingVoice) {
+      utterance.voice = matchingVoice;
+    }
+
     utteranceRef.current = utterance;
     setSpeakingIndex(index);
 
@@ -274,8 +289,18 @@ const ChatMessages = ({
         );
       })}
 
+      {/* Subtle agent tool-status pill above streaming/pending response */}
+      {agentStatus && isSending && !isStreaming && (
+        <div className="msg msg-ai pending" aria-live="polite">
+          <div className="agent-status-pill">
+            <span className="agent-status-dot" aria-hidden="true" />
+            <span>{agentStatus}</span>
+          </div>
+        </div>
+      )}
+
       {/* Sleek minimal borderless Thinking indicator */}
-      {isSending && !isStreaming && (
+      {isSending && !isStreaming && !agentStatus && (
         <div className="msg msg-ai pending" aria-label="Aurora is thinking">
           <div className="thinking-inline">
             <span className="thinking-mark" aria-hidden="true">

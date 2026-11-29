@@ -72,6 +72,7 @@ const Home = () => {
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [mode, setMode] = useState("general");
   const [attachment, setAttachment] = useState(null);
+  const [agentStatus, setAgentStatus] = useState("");
 
   const composerInputRef = useRef(null);
   const activeChatIdRef = useRef(activeChatId);
@@ -81,10 +82,22 @@ const Home = () => {
     activeChatIdRef.current = activeChatId;
   }, [activeChatId]);
 
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const handleResetHome = () => {
     dispatch(selectChat(null));
     activeChatIdRef.current = null;
     setMessages([]);
+    setAgentStatus("");
     setSidebarOpen(false);
   };
 
@@ -93,6 +106,7 @@ const Home = () => {
     activeChatIdRef.current = null;
     setMessages([]);
     setAttachment(null);
+    setAgentStatus("");
     setSidebarOpen(false);
     setTimeout(() => {
       composerInputRef.current?.focus();
@@ -160,16 +174,20 @@ const Home = () => {
 
     if (wasLoggedIn) {
       setIsLoadingChats(true);
-      api
-        .get("/api/auth/me")
-        .then((res) => {
-          setUser(res.data.user);
-          localStorage.setItem("wasLoggedIn", "true");
-          return api.get("/api/chat");
-        })
-        .then((chatRes) => {
-          dispatch(setChats(chatRes.data.chats.reverse()));
-        })
+      const minDelay = new Promise((resolve) => setTimeout(resolve, 500));
+      Promise.all([
+        api
+          .get("/api/auth/me")
+          .then((res) => {
+            setUser(res.data.user);
+            localStorage.setItem("wasLoggedIn", "true");
+            return api.get("/api/chat");
+          })
+          .then((chatRes) => {
+            dispatch(setChats(chatRes.data.chats.reverse()));
+          }),
+        minDelay,
+      ])
         .catch(() => {
           setUser(null);
           dispatch(setChats([]));
@@ -201,10 +219,17 @@ const Home = () => {
       });
     });
 
+    tempSocket.on("agent-status", (payload) => {
+      const statusText =
+        typeof payload === "string" ? payload : payload?.status || "";
+      setAgentStatus(statusText);
+    });
+
     tempSocket.on("ai-chunk", ({ chat, chunk }) => {
       if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
         return;
       }
+      setAgentStatus("");
       setMessages((prev) => {
         const last = prev[prev.length - 1];
         if (last && last.type === "ai" && last.isStreaming) {
@@ -228,6 +253,7 @@ const Home = () => {
       if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
         return;
       }
+      setAgentStatus("");
       setMessages((prev) =>
         prev.map((m) =>
           m.isStreaming ? { ...m, isStreaming: false, id: messageId || m.id } : m
@@ -237,6 +263,7 @@ const Home = () => {
     });
 
     tempSocket.on("ai-response", (messagePayload) => {
+      setAgentStatus("");
       setMessages((prev) => [
         ...prev,
         {
@@ -248,6 +275,7 @@ const Home = () => {
     });
 
     tempSocket.on("ai-error", (errPayload) => {
+      setAgentStatus("");
       toast.error(errPayload?.message || "Something went wrong");
       setMessages((prev) =>
         prev.map((m) => (m.isStreaming ? { ...m, isStreaming: false } : m))
@@ -390,6 +418,7 @@ const Home = () => {
     if (socket && activeChatIdRef.current) {
       socket.emit("stop-generation", { chat: activeChatIdRef.current });
     }
+    setAgentStatus("");
     setMessages((prev) =>
       prev.map((m) => (m.isStreaming ? { ...m, isStreaming: false } : m))
     );
@@ -400,9 +429,12 @@ const Home = () => {
     if (!chatId) return;
     setIsLoadingMessages(true);
     try {
-      const response = await api.get(`/api/chat/messages/${chatId}`, {
-        withCredentials: true,
-      });
+      const [response] = await Promise.all([
+        api.get(`/api/chat/messages/${chatId}`, {
+          withCredentials: true,
+        }),
+        new Promise((resolve) => setTimeout(resolve, 500)),
+      ]);
 
       setMessages(
         response.data.messages.map((m) => ({
@@ -501,6 +533,7 @@ const Home = () => {
             messages={messages}
             isSending={isSending}
             isLoadingMessages={isLoadingMessages}
+            agentStatus={agentStatus}
             onRegenerate={handleRegenerate}
             onEditMessage={handleEditMessage}
           />

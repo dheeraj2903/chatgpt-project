@@ -1,4 +1,9 @@
 import { GoogleGenAI } from "@google/genai";
+import {
+  functionDeclarations,
+  executeAgentTool,
+  getToolStatusLabel,
+} from "./agent.tools.js";
 
 const ai = new GoogleGenAI({});
 
@@ -67,7 +72,10 @@ const generateResponse = async (content, mode = "general") => {
 
 // [STUDY NOTE]: Gemini token streaming with model fallback and cancellation — iterates over `generateContentStream`
 // chunks to emit real-time tokens via `onChunk`, while checking `AbortSignal` so `stop-generation` halts immediately.
-const generateResponseStream = async (content, { onChunk, signal, mode = "general" } = {}) => {
+const generateResponseStream = async (
+  content,
+  { onChunk, signal, mode = "general", tools } = {}
+) => {
   const models = ["gemini-2.5-flash", "gemini-1.5-flash"];
   let lastError;
   const systemInstruction = buildSystemInstruction(mode);
@@ -79,14 +87,19 @@ const generateResponseStream = async (content, { onChunk, signal, mode = "genera
 
     let fullText = "";
     try {
+      const config = {
+        temperature: 0.7,
+        systemInstruction,
+        abortSignal: signal,
+      };
+      if (Array.isArray(tools) && tools.length > 0) {
+        config.tools = tools;
+      }
+
       const stream = await ai.models.generateContentStream({
         model,
         contents: content,
-        config: {
-          temperature: 0.7,
-          systemInstruction,
-          abortSignal: signal,
-        },
+        config,
       });
 
       for await (const chunk of stream) {
@@ -115,6 +128,105 @@ const generateResponseStream = async (content, { onChunk, signal, mode = "genera
   throw lastError || new Error("All Gemini models failed to respond");
 };
 
+const generateAgentResponseStream = async (
+  contents,
+  { onChunk, onStatus, signal, mode = "general", userId } = {}
+) => {
+  const models = ["gemini-2.5-flash", "gemini-1.5-flash"];
+  const systemInstruction = buildSystemInstruction(mode);
+  const tools = [{ functionDeclarations }];
+  const conversation = [...contents];
+  let activeModel = models[0];
+  let didExecuteTool = false;
+
+  const MAX_TOOL_STEPS = 5;
+
+  for (let step = 0; step < MAX_TOOL_STEPS; step += 1) {
+    if (signal?.aborted) {
+      return { text: "", aborted: true };
+    }
+
+    let response = null;
+    let lastError = null;
+
+    const candidateModels = step === 0 ? models : [activeModel];
+    for (const model of candidateModels) {
+      try {
+        response = await ai.models.generateContent({
+          model,
+          contents: conversation,
+          config: {
+            temperature: 0.7,
+            systemInstruction,
+            abortSignal: signal,
+            tools,
+          },
+        });
+        activeModel = model;
+        break;
+      } catch (err) {
+        if (signal?.aborted || err?.name === "AbortError") {
+          return { text: "", aborted: true };
+        }
+        lastError = err;
+        console.error("[GEMINI AGENT ERROR]", `${model} failed:`, err?.message || err);
+      }
+    }
+
+    if (!response) {
+      throw lastError || new Error("All Gemini models failed during agent execution");
+    }
+
+    const functionCalls = response.functionCalls;
+    if (!functionCalls || functionCalls.length === 0) {
+      const finalText = response.text || "";
+      if (finalText && onChunk) {
+        onChunk(finalText);
+      }
+      return { text: finalText, aborted: false };
+    }
+
+    const modelContent = response.candidates?.[0]?.content || {
+      role: "model",
+      parts: functionCalls.map((fc) => ({ functionCall: fc })),
+    };
+    conversation.push(modelContent);
+
+    const functionResponseParts = [];
+    for (const call of functionCalls) {
+      if (signal?.aborted) {
+        return { text: "", aborted: true };
+      }
+      onStatus?.(getToolStatusLabel(call.name));
+      const toolResult = await executeAgentTool(call.name, call.args, { userId });
+      functionResponseParts.push({
+        functionResponse: {
+          name: call.name,
+          response: toolResult,
+        },
+      });
+    }
+
+    conversation.push({
+      role: "user",
+      parts: functionResponseParts,
+    });
+    didExecuteTool = true;
+
+    // Stream the final natural-language answer after tool execution
+    if (didExecuteTool) {
+      return generateResponseStream(conversation, {
+        onChunk,
+        signal,
+        mode,
+        tools,
+      });
+    }
+  }
+
+  return { text: "", aborted: false };
+};
+
 const generateVector = async (content) => {
   const response = await ai.models.embedContent({
     model: "gemini-embedding-001",
@@ -127,4 +239,9 @@ const generateVector = async (content) => {
   return response.embeddings[0].values;
 };
 
-export { generateResponse, generateResponseStream, generateVector };
+export {
+  generateResponse,
+  generateResponseStream,
+  generateAgentResponseStream,
+  generateVector,
+};

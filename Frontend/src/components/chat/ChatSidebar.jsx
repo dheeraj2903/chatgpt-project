@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./ChatSidebar.scss";
 import ProfileMenu from "./ProfileMenu";
 import ThemeToggle from "../common/ThemeToggle.jsx";
@@ -18,6 +19,7 @@ const ChatSidebar = ({
   user,
   onLogoClick,
 }) => {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [editingChatId, setEditingChatId] = useState(null);
   const [editTitle, setEditTitle] = useState("");
@@ -198,7 +200,26 @@ const ChatSidebar = ({
         )}
       </nav>
 
-      {user && <ProfileMenu user={user} onLogout={handleLogout} />}
+      {user ? (
+        <ProfileMenu user={user} onLogout={handleLogout} />
+      ) : (
+        <div className="sidebar-auth-footer">
+          <button
+            type="button"
+            className="sidebar-auth-btn sidebar-auth-login"
+            onClick={() => navigate("/login")}
+          >
+            Log in
+          </button>
+          <button
+            type="button"
+            className="sidebar-auth-btn sidebar-auth-signup"
+            onClick={() => navigate("/register")}
+          >
+            Sign up
+          </button>
+        </div>
+      )}
     </aside>
   );
 };

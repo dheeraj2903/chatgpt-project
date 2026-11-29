@@ -155,6 +155,30 @@
     }
 }
 
+/* Agent tool status pill */
+.agent-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.01em;
+    animation: fadeIn 0.18s ease;
+}
+
+.agent-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-text);
+    animation: markPulse 1.2s infinite ease-in-out;
+}
+
 /* Sleek minimal borderless Thinking indicator */
 .thinking-inline {
     display: inline-flex;
@@ -377,5 +401,9 @@
     .msg-actions button:hover {
         background: #f1f5f9;
         color: #09090b;
+    }
+
+    .skeleton-bubble {
+        border-color: rgba(9, 9, 11, 0.08);
     }
 }

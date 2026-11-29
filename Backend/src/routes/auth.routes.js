@@ -8,13 +8,19 @@ import {
   resetPassword,
 } from "../controllers/auth.controller.js";
 import { authUser } from "../middlewares/auth.middleware.js";
+import {
+  validateForgotPassword,
+  validateLogin,
+  validateRegister,
+  validateResetPassword,
+} from "../middlewares/validator.middleware.js";
 
 const router = express.Router();
 
-router.post("/register", registerUser);
-router.post("/login", loginUser);
-router.post("/forgot-password", forgotPassword);
-router.post("/reset-password", resetPassword);
+router.post("/register", validateRegister, registerUser);
+router.post("/login", validateLogin, loginUser);
+router.post("/forgot-password", validateForgotPassword, forgotPassword);
+router.post("/reset-password", validateResetPassword, resetPassword);
 
 /* GET /api/auth/me */
 router.get("/me", authUser, getMe);

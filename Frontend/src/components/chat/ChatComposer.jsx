@@ -1,5 +1,5 @@
-import React, { useCallback, useRef, useLayoutEffect } from "react";
-import { ArrowUp, FileText, Paperclip, Square, X } from "lucide-react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowUp, FileText, Mic, MicOff, Paperclip, Square, X } from "lucide-react";
 import { toast } from "react-toastify";
 import "./ChatComposer.scss";
 
@@ -25,7 +25,79 @@ const ChatComposer = ({
 }) => {
   const internalRef = useRef(null);
   const fileInputRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const baseInputRef = useRef("");
   const textareaRef = inputRef || internalRef;
+
+  const [isListening, setIsListening] = useState(false);
+  const [speechLang, setSpeechLang] = useState("en-IN");
+
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+        recognitionRef.current = null;
+      }
+    };
+  }, []);
+
+  const toggleVoiceInput = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const SpeechRecognition =
+      typeof window !== "undefined" &&
+      (window.SpeechRecognition || window.webkitSpeechRecognition);
+
+    if (!SpeechRecognition) {
+      toast.error("Voice input is not supported in this browser");
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = speechLang;
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      baseInputRef.current = input.trim();
+
+      recognition.onstart = () => {
+        setIsListening(true);
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i += 1) {
+          transcript += event.results[i][0].transcript;
+        }
+        const trimmedTranscript = transcript.trim();
+        const prefix = baseInputRef.current ? `${baseInputRef.current} ` : "";
+        setInput(`${prefix}${trimmedTranscript}`);
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error !== "aborted" && event.error !== "no-speech") {
+          toast.error(`Voice input error: ${event.error}`);
+        }
+        setIsListening(false);
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+        recognitionRef.current = null;
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      toast.error("Could not start voice recognition");
+      setIsListening(false);
+    }
+  };
 
   useLayoutEffect(() => {
     const el = textareaRef.current;
@@ -158,6 +230,34 @@ const ChatComposer = ({
           </div>
 
           <div className="composer-tools-right">
+            <button
+              type="button"
+              className="voice-lang-btn"
+              onClick={() =>
+                setSpeechLang((prev) => (prev === "en-IN" ? "hi-IN" : "en-IN"))
+              }
+              disabled={isListening || isSending}
+              aria-label={`Voice language: ${speechLang}`}
+              title={`Switch voice language (current: ${speechLang})`}
+            >
+              {speechLang === "en-IN" ? "EN" : "HI"}
+            </button>
+
+            <button
+              type="button"
+              className={`mic-btn ${isListening ? "listening" : ""}`}
+              onClick={toggleVoiceInput}
+              disabled={isSending}
+              aria-label={isListening ? "Stop voice input" : "Start voice input"}
+              title={
+                isListening
+                  ? `Listening (${speechLang}) — click to stop`
+                  : `Dictate by voice (${speechLang})`
+              }
+            >
+              {isListening ? <MicOff size={15} /> : <Mic size={15} />}
+            </button>
+
             {isSending ? (
               <button
                 type="button"

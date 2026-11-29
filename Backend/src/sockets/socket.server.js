@@ -1,11 +1,9 @@
 import { Server } from "socket.io";
-import { socketAuthMiddleware } from "./socket.auth.js";
-import { registerChatHandlers } from "./chat.handler.js";
+import * as cookie from "cookie";
+import jwt from "jsonwebtoken";
+import userModel from "../models/user.model.js";
+import registerChatHandlers from "./chat.handler.js";
 
-/**
- * Initializes the Socket.IO server, attaches JWT authentication middleware,
- * and registers per-connection chat and disconnect handlers.
- */
 const initSocketServer = (httpServer) => {
   const io = new Server(httpServer, {
     maxHttpBufferSize: 10 * 1024 * 1024, // 10 MB so PDF/image base64 attachments up to 5 MB are not dropped
@@ -19,16 +17,29 @@ const initSocketServer = (httpServer) => {
     },
   });
 
-  io.use(socketAuthMiddleware);
+  io.use(async (socket, next) => {
+    const cookies = cookie.parse(socket.handshake.headers?.cookie || "");
+
+    if (!cookies.token) {
+      return next(new Error("Authentication error: No token provided"));
+    }
+
+    try {
+      const decoded = jwt.verify(cookies.token, process.env.JWT_SECRET);
+      const user = await userModel.findById(decoded.id || decoded._id);
+
+      if (!user) return next(new Error("Authentication error: User not found"));
+
+      socket.user = user;
+      next();
+    } catch (err) {
+      next(new Error("Authentication error: Token Invalid"));
+    }
+  });
 
   io.on("connection", (socket) => {
     console.log("Connected:", socket.id, socket.user.email);
-
-    registerChatHandlers(io, socket);
-
-    socket.on("disconnect", (reason) => {
-      console.log("Disconnected:", socket.id, reason);
-    });
+    registerChatHandlers(socket);
   });
 };
 
