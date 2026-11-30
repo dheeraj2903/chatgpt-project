@@ -1,8 +1,8 @@
 import { Navigate } from "react-router-dom";
 
 const GuestRoute = ({ user, children }) => {
-  // Agar logged in hai → login/register block
-  if (user) {
+  // Block login/register only when actively logged in
+  if (user && localStorage.getItem("wasLoggedIn")) {
     return <Navigate to="/" replace />;
   }
 

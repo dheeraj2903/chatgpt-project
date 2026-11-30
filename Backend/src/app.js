@@ -16,9 +16,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+// Trust the first proxy hop (e.g. Render) so rate limiters see real client IPs
 app.set("trust proxy", 1);
 
-/* Using Middlewares */
 app.use(helmet());
 
 const allowedOrigins = [
@@ -29,6 +29,7 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: function (origin, callback) {
+    // Allow requests with no Origin header (e.g. mobile apps, curl, or same-origin)
     if (!origin) return callback(null, true);
 
     if (allowedOrigins.includes(origin)) {
@@ -45,12 +46,12 @@ app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, '../public')))
 
-/* Health Check (before rate limiters) */
+// Keep health check unthrottled so uptime monitors aren't blocked
 app.get("/api/health", (req, res) =>
   res.status(200).json({ status: "ok", timestamp: Date.now() })
 );
 
-/* Rate Limiters */
+// Tighter window on auth endpoints to slow down brute-force login/OTP attempts
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 15,
@@ -70,10 +71,10 @@ const apiLimiter = rateLimit({
 app.use("/api/auth", authLimiter);
 app.use("/api", apiLimiter);
 
-/* Using Routes */
 app.use('/api/auth', authRoute)
 app.use('/api/chat', chatRoutes)
 
+// SPA fallback: let React Router handle any unmatched GET routes
 app.use((req, res, next) => {
   if (req.method === "GET") {
     return res.sendFile(path.join(__dirname, "../public/index.html"));

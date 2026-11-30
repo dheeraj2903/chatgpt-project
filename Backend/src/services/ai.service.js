@@ -19,8 +19,7 @@ const BASE_SYSTEM_INSTRUCTION = `
       - Use Markdown headings, bullet points, bold text, tables, and fenced code blocks with language tags when appropriate.
     `;
 
-// [STUDY NOTE]: Dynamic systemInstruction mode switching — maps user-selected modes ("general", "code", "concise")
-// to behavioral prompts and merges them with BASE_SYSTEM_INSTRUCTION so persona/output style adapts per request.
+// Maps user-selected response modes ("general", "code", "concise") to persona instructions
 const MODE_INSTRUCTIONS = {
   general: `
       ## Mode: General
@@ -70,8 +69,7 @@ const generateResponse = async (content, mode = "general") => {
   throw lastError;
 };
 
-// [STUDY NOTE]: Gemini token streaming with model fallback and cancellation — iterates over `generateContentStream`
-// chunks to emit real-time tokens via `onChunk`, while checking `AbortSignal` so `stop-generation` halts immediately.
+// Streams Gemini tokens with model fallback and AbortSignal support for mid-stream cancellation
 const generateResponseStream = async (
   content,
   { onChunk, signal, mode = "general", tools } = {}
@@ -128,6 +126,7 @@ const generateResponseStream = async (
   throw lastError || new Error("All Gemini models failed to respond");
 };
 
+// Runs a bounded tool-calling turn with Gemini, executes any requested tools, then streams the final answer
 const generateAgentResponseStream = async (
   contents,
   { onChunk, onStatus, signal, mode = "general", userId } = {}
@@ -227,6 +226,7 @@ const generateAgentResponseStream = async (
   return { text: "", aborted: false };
 };
 
+// Generates 768-dimension embeddings to match the Pinecone index configuration
 const generateVector = async (content) => {
   const response = await ai.models.embedContent({
     model: "gemini-embedding-001",

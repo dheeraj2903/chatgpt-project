@@ -13,6 +13,7 @@ const ForgotPasswordModal = ({ isOpen, onClose, defaultEmail = "" }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Reset wizard state each time the modal opens
   useEffect(() => {
     if (isOpen) {
       setStep(1);

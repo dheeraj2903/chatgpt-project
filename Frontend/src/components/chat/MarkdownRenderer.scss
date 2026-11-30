@@ -1,10 +1,27 @@
+/* Markdown prose, tables, and syntax-highlighted code blocks */
 .markdown-body {
   white-space: normal;
   word-wrap: break-word;
+  word-break: break-word;
   overflow-wrap: anywhere;
+  overflow: visible;
+  height: auto;
+  max-height: none;
   font-size: 0.94rem;
   line-height: 1.65;
   color: #f4f4f5;
+}
+
+.markdown-body pre {
+  overflow-x: auto;
+}
+
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+  margin: 10px 0;
 }
 
 .markdown-body > *:first-child {
@@ -179,7 +196,8 @@
 
 /* ===== Light Mode Markdown Contrast ===== */
 [data-theme="light"] {
-  .markdown-body {
+  /* Markdown prose, tables, and syntax-highlighted code blocks */
+.markdown-body {
     color: #1e293b;
   }
 

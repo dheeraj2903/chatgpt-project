@@ -42,10 +42,7 @@ const chatSlice = createSlice({
     sendingFinished(state) {
       state.isSending = false;
     },
-    // setChats(state, action) {
-    //   state.chats = action.payload;
-    // },
-
+    // Normalize server-loaded chats so every entry has a messages array
     setChats(state, action) {
       state.chats = action.payload.map((chat) => ({
         ...chat,
@@ -58,6 +55,7 @@ const chatSlice = createSlice({
         const { chatId, message } = action.payload;
         const chat = state.chats.find((c) => c._id === chatId);
         if (!chat) return;
+        // Auto-title a fresh chat from its first user prompt
         if (chat.messages.length === 0) {
           chat.title =
             message.content.slice(0, 40) +

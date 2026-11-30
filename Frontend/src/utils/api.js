@@ -6,16 +6,16 @@ const api = axios.create({
   withCredentials: true,
 });
 
+// Guard flag prevents duplicate toast spam when multiple parallel requests return 401
 let sessionToastShown = false;
 
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-
       const wasLoggedIn = localStorage.getItem("wasLoggedIn");
 
-      // Sirf tab toast jab user pehle login tha
+      // Only notify if the user actually had an active session (ignore expected guest 401s)
       if (wasLoggedIn && !sessionToastShown) {
         toast.error("Session expired. Please login again.");
         sessionToastShown = true;

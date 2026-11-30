@@ -7,6 +7,7 @@ import {
   saveModelResponse,
 } from "./chat.memory.js";
 
+// Lightweight intent matcher to route note/image requests to custom tools instead of Google Search grounding
 const CUSTOM_TOOL_PATTERNS = [
   /\b(save|add|create|write|remember|store|record|list|show|get|fetch|view|read|check|my)\b.*\b(note|notes|reminder|reminders)\b/i,
   /\b(note|notes|reminder|reminders)\b.*\b(save|add|create|list|show|get|fetch|view|read|check)\b/i,
@@ -26,8 +27,7 @@ const shouldUseCustomTools = (text = "") => {
  * Registers chat-related socket event listeners on a connected socket.
  */
 const registerChatHandlers = (socket) => {
-  // [STUDY NOTE]: Per-socket AbortController — tracks the active Gemini stream so `stop-generation` or socket
-  // disconnect can abort in-flight generation cleanly without wasting tokens.
+  // Tracks the active Gemini stream so stop-generation or disconnect aborts it immediately
   let activeAbortController = null;
 
   socket.on("disconnect", (reason) => {
@@ -47,8 +47,7 @@ const registerChatHandlers = (socket) => {
   socket.on("ai-message", async (messagePayload) => {
     console.time("TOTAL");
 
-    // [STUDY NOTE]: Pinecone .toString() ID casting — converts Mongoose ObjectIds to plain strings so Pinecone
-    // vector IDs and metadata filters match reliably across chats without BSON serialization issues.
+    // Cast ObjectIds to strings so Pinecone vector IDs and metadata filters match reliably
     const userIdStr = socket.user._id.toString();
     const chatIdStr = messagePayload?.chat?.toString();
     const userContent = (messagePayload?.content || "").trim();
@@ -101,8 +100,7 @@ const registerChatHandlers = (socket) => {
         vectors,
       });
 
-      // [STUDY NOTE]: Short-term memory & multimodal base64 parts — attaches binary images/PDFs to the latest user
-      // turn as Gemini `inlineData` parts, and decodes text/code files from base64 (capped at 24k chars).
+      // Attach binary images/PDFs as inlineData on the latest user turn; decode text/code files inline
       const stm = chatHistory.map((item, idx) => {
         const isLastUserMessage =
           idx === chatHistory.length - 1 && item.role === "user";
@@ -137,8 +135,7 @@ const registerChatHandlers = (socket) => {
 
       console.time("GEMINI");
 
-      // [STUDY NOTE]: Safe tool routing — never mix built-in grounding (`googleSearch`/`urlContext`) with custom
-      // `functionDeclarations` in the same Gemini request to avoid 400 tool conflicts.
+      // Gemini rejects mixing built-in grounding tools with custom functionDeclarations in the same call
       const useCustomTools = shouldUseCustomTools(userContent);
       const fullContents = [...ltm, ...stm];
 

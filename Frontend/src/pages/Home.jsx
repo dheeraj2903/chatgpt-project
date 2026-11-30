@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Code2, FileText, Lightbulb, Sparkles } from "lucide-react";
+import { FileText, Globe, Image, StickyNote } from "lucide-react";
 import ChatMobileBar from "../components/chat/ChatMobileBar.jsx";
 import ChatSidebar from "../components/chat/ChatSidebar.jsx";
 import ChatMessages from "../components/chat/ChatMessages.jsx";
@@ -22,39 +22,26 @@ import {
   setChats,
 } from "../store/chatSlice.js";
 
-const STARTER_PROMPTS = [
-  {
-    icon: Code2,
-    title: "Debug or Refactor Code",
-    description: "Review a function, spot bugs, and suggest cleaner patterns.",
-    prompt: "Help me refactor a JavaScript async function for better error handling and readability.",
-  },
-  {
-    icon: Sparkles,
-    title: "Brainstorm Product Ideas",
-    description: "Generate creative concepts, names, and feature roadmaps.",
-    prompt: "Brainstorm 5 unique SaaS micro-product ideas for developers in 2026.",
-  },
-  {
-    icon: Lightbulb,
-    title: "Explain a Complex Topic",
-    description: "Break down technical concepts with clear analogies.",
-    prompt: "Explain how vector databases and RAG memory work in simple terms with a real-world analogy.",
-  },
-  {
-    icon: FileText,
-    title: "Draft & Polish Writing",
-    description: "Write crisp emails, docs, or summaries in seconds.",
-    prompt: "Draft a concise, high-impact launch announcement for a new AI workspace app.",
-  },
-];
+const getFirstName = (user) => {
+  if (!user) return "";
+  let raw = "";
+  if (typeof user?.fullName?.firstName === "string" && user.fullName.firstName.trim()) {
+    raw = user.fullName.firstName.trim();
+  } else if (typeof user?.name === "string" && user.name.trim()) {
+    raw = user.name.trim().split(/\s+/)[0];
+  } else if (typeof user?.fullName === "string" && user.fullName.trim()) {
+    raw = user.fullName.trim().split(/\s+/)[0];
+  }
+  if (!raw) return "";
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+};
 
 const buildChatTitle = (text) => {
   const words = text.trim().split(/\s+/).slice(0, 6);
   return words.join(" ") || "New Chat";
 };
 
-const Home = () => {
+const Home = ({ onUserChange }) => {
   const dispatch = useDispatch();
 
   const chats = useSelector((state) => state.chat.chats);
@@ -75,8 +62,20 @@ const Home = () => {
   const [agentStatus, setAgentStatus] = useState("");
 
   const composerInputRef = useRef(null);
+  const composerFileInputRef = useRef(null);
+  // Mirror activeChatId in a ref so Socket.IO callbacks always see the latest selected chat
   const activeChatIdRef = useRef(activeChatId);
   const navigate = useNavigate();
+
+  const prefillPrompt = (text) => {
+    dispatch(setInput(text));
+    requestAnimationFrame(() => {
+      const el = composerInputRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(text.length, text.length);
+    });
+  };
 
   useEffect(() => {
     activeChatIdRef.current = activeChatId;
@@ -157,6 +156,10 @@ const Home = () => {
       localStorage.removeItem("wasLoggedIn");
 
       setUser(null);
+      onUserChange?.(null);
+      setShowModal(false);
+      setDeleteChatId(null);
+      setSidebarOpen(false);
       dispatch(setChats([]));
       dispatch(selectChat(null));
       activeChatIdRef.current = null;
@@ -174,12 +177,14 @@ const Home = () => {
 
     if (wasLoggedIn) {
       setIsLoadingChats(true);
+      // Short minimum skeleton duration so fast responses don't flicker
       const minDelay = new Promise((resolve) => setTimeout(resolve, 500));
       Promise.all([
         api
           .get("/api/auth/me")
           .then((res) => {
             setUser(res.data.user);
+            onUserChange?.(res.data.user);
             localStorage.setItem("wasLoggedIn", "true");
             return api.get("/api/chat");
           })
@@ -203,6 +208,7 @@ const Home = () => {
       withCredentials: true,
     });
 
+    // Backfill the persisted MongoDB ID onto the optimistic user message once saved
     tempSocket.on("ai-user-saved", ({ chat, messageId }) => {
       if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
         return;
@@ -226,6 +232,7 @@ const Home = () => {
     });
 
     tempSocket.on("ai-chunk", ({ chat, chunk }) => {
+      // Drop chunks from an older stream if the user switched chats mid-generation
       if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
         return;
       }
@@ -318,6 +325,7 @@ const Home = () => {
 
     let targetChatId = activeChatIdRef.current;
 
+    // Lazily create the chat thread on the first message when starting from the welcome screen
     if (!targetChatId) {
       try {
         const title = buildChatTitle(trimmed || currentAttachment?.name || "New Chat");
@@ -397,6 +405,7 @@ const Home = () => {
     const targetMessage = messages[index];
     if (!targetMessage) return;
 
+    // Truncate local thread at the edited message; backend deletes subsequent turns too
     dispatch(sendingStarted());
     setMessages((prev) => [
       ...prev.slice(0, index),
@@ -500,32 +509,45 @@ const Home = () => {
               Aurora AI
             </h1>
 
-            <div className="subtitle-pill">Intelligent Workspace • Memory Enabled</div>
-
-            <p>
-              Brainstorm ideas, analyze code or files, and explore answers in real time.
+            <p className="welcome-greeting">
+              {getFirstName(user)
+                ? `What can I help with, ${getFirstName(user)}?`
+                : "What can I help with today?"}
             </p>
 
-            <div className="starter-grid">
-              {STARTER_PROMPTS.map((item) => {
-                const IconComponent = item.icon;
-                return (
-                  <button
-                    key={item.title}
-                    type="button"
-                    className="starter-card"
-                    onClick={() => sendMessage(item.prompt)}
-                  >
-                    <span className="starter-icon" aria-hidden="true">
-                      <IconComponent size={16} />
-                    </span>
-                    <span className="starter-text">
-                      <span className="starter-title">{item.title}</span>
-                      <span className="starter-desc">{item.description}</span>
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="starter-chips" role="group" aria-label="Quick starter prompts">
+              <button
+                type="button"
+                className="starter-chip"
+                onClick={() => prefillPrompt("Generate an image of ")}
+              >
+                <Image size={14} aria-hidden="true" />
+                <span>Generate image</span>
+              </button>
+              <button
+                type="button"
+                className="starter-chip"
+                onClick={() => prefillPrompt("Save a note: ")}
+              >
+                <StickyNote size={14} aria-hidden="true" />
+                <span>Save a note</span>
+              </button>
+              <button
+                type="button"
+                className="starter-chip"
+                onClick={() => prefillPrompt("Search the web for ")}
+              >
+                <Globe size={14} aria-hidden="true" />
+                <span>Live web search</span>
+              </button>
+              <button
+                type="button"
+                className="starter-chip"
+                onClick={() => composerFileInputRef.current?.click()}
+              >
+                <FileText size={14} aria-hidden="true" />
+                <span>Analyze PDF</span>
+              </button>
             </div>
           </div>
         ) : (
@@ -552,6 +574,7 @@ const Home = () => {
           onStop={handleStopGeneration}
           isSending={isSending}
           inputRef={composerInputRef}
+          fileInputRef={composerFileInputRef}
           mode={mode}
           setMode={setMode}
           attachment={attachment}

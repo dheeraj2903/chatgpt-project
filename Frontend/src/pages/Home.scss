@@ -15,6 +15,7 @@
     flex-direction: column;
     align-items: center;
     height: 100dvh;
+    /* Reserve space for the fixed mobile top bar + notch safe area */
     padding-top: calc(52px + env(safe-area-inset-top, 0));
     position: relative;
     overflow: hidden;
@@ -118,8 +119,8 @@
 /* 3D Frosted Iridescent Glass Orb */
 .aurora-orb-wrap {
     position: relative;
-    width: 76px;
-    height: 76px;
+    width: 86px;
+    height: 86px;
     margin-bottom: 4px;
     display: flex;
     align-items: center;
@@ -129,23 +130,23 @@
 
 .aurora-orb-glow {
     position: absolute;
-    inset: -16px;
+    inset: -18px;
     border-radius: 50%;
     background: radial-gradient(
         circle at 50% 50%,
-        rgba(186, 230, 253, 0.18) 0%,
-        rgba(226, 232, 240, 0.06) 45%,
-        transparent 72%
+        rgba(186, 230, 253, 0.22) 0%,
+        rgba(226, 232, 240, 0.08) 46%,
+        transparent 74%
     );
-    filter: blur(11px);
+    filter: blur(12px);
     pointer-events: none;
     animation: orbGlowBreath 3.5s ease-in-out infinite;
 }
 
 .aurora-orb {
     position: relative;
-    width: 68px;
-    height: 68px;
+    width: 78px;
+    height: 78px;
     border-radius: 50%;
     background:
         radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.16) 24%, transparent 52%),
@@ -226,28 +227,48 @@
     color: #a1a1aa;
 }
 
-.chat-welcome p {
-    margin: 2px 0 0;
-    font-size: 0.86rem;
-    color: #8e8ea0;
-    max-width: 410px;
-    line-height: 1.45;
+.chat-welcome .welcome-greeting {
+    margin: 4px 0 0;
+    font-size: 26px;
+    font-weight: 600;
+    color: #f3f4f6;
+    letter-spacing: -0.02em;
+    max-width: 560px;
+    line-height: 1.25;
 }
 
-/* 2x2 Starter Prompt Cards — compact */
-.starter-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%;
-    max-width: 600px;
-    margin-top: 8px;
+/* Compact horizontal starter chips */
+.starter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    max-width: 660px;
 }
 
-@media (max-width: 640px) {
-    .starter-grid {
-        grid-template-columns: 1fr;
-    }
+.starter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: #d4d4d8;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.starter-chip:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    transform: translateY(-1px);
 }
 
 @media (max-width: 480px) {
@@ -362,7 +383,7 @@
 }
 
 
-/* ===== Additive Light Mode (only active when data-theme="light") ===== */
+/* Additive light theme overrides for the chat workspace */
 [data-theme="light"] {
     .chat-layout.minimal {
         --color-bg: #f8fafc;
@@ -436,8 +457,21 @@
         color: #3f3f46;
     }
 
-    .chat-welcome p {
-        color: #52525b;
+    .chat-welcome p,
+    .chat-welcome .welcome-greeting {
+        color: #18181b;
+    }
+
+    .starter-chip {
+        background: rgba(0, 0, 0, 0.03);
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        color: #18181b;
+    }
+
+    .starter-chip:hover {
+        background: rgba(0, 0, 0, 0.07);
+        border-color: rgba(0, 0, 0, 0.22);
+        color: #09090b;
     }
 
     .starter-card {

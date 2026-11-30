@@ -18,20 +18,22 @@ const ChatComposer = ({
   onStop,
   isSending,
   inputRef,
+  fileInputRef: externalFileInputRef,
   mode,
   setMode,
   attachment,
   setAttachment,
 }) => {
   const internalRef = useRef(null);
-  const fileInputRef = useRef(null);
+  const internalFileInputRef = useRef(null);
+  const fileInputRef = externalFileInputRef || internalFileInputRef;
   const recognitionRef = useRef(null);
   const baseInputRef = useRef("");
   const textareaRef = inputRef || internalRef;
 
   const [isListening, setIsListening] = useState(false);
-  const [speechLang, setSpeechLang] = useState("en-IN");
 
+  // Abort any active Web Speech session if the composer unmounts mid-dictation
   useEffect(() => {
     return () => {
       if (recognitionRef.current) {
@@ -59,10 +61,11 @@ const ChatComposer = ({
 
     try {
       const recognition = new SpeechRecognition();
-      recognition.lang = speechLang;
+      recognition.lang = navigator?.language || "en-US";
       recognition.interimResults = true;
       recognition.continuous = false;
 
+      // Snapshot existing draft so dictated speech appends instead of overwriting
       baseInputRef.current = input.trim();
 
       recognition.onstart = () => {
@@ -80,7 +83,11 @@ const ChatComposer = ({
       };
 
       recognition.onerror = (event) => {
-        if (event.error !== "aborted" && event.error !== "no-speech") {
+        if (event.error === "network") {
+          toast.error(
+            "Voice recognition unavailable in this browser/network. Please use Chrome/Edge or type your message."
+          );
+        } else if (event.error !== "aborted" && event.error !== "no-speech") {
           toast.error(`Voice input error: ${event.error}`);
         }
         setIsListening(false);
@@ -99,6 +106,7 @@ const ChatComposer = ({
     }
   };
 
+  // Auto-grow textarea up to 220px before scrolling internally
   useLayoutEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
@@ -135,6 +143,7 @@ const ChatComposer = ({
     const reader = new FileReader();
     reader.onload = () => {
       const result = String(reader.result || "");
+      // Send raw base64 over Socket.IO; keep the full data URL only for local image previews
       const cleanBase64 = result.replace(/^data:[^;]+;base64,/, "").trim();
       setAttachment({
         name: file.name,
@@ -232,27 +241,14 @@ const ChatComposer = ({
           <div className="composer-tools-right">
             <button
               type="button"
-              className="voice-lang-btn"
-              onClick={() =>
-                setSpeechLang((prev) => (prev === "en-IN" ? "hi-IN" : "en-IN"))
-              }
-              disabled={isListening || isSending}
-              aria-label={`Voice language: ${speechLang}`}
-              title={`Switch voice language (current: ${speechLang})`}
-            >
-              {speechLang === "en-IN" ? "EN" : "HI"}
-            </button>
-
-            <button
-              type="button"
               className={`mic-btn ${isListening ? "listening" : ""}`}
               onClick={toggleVoiceInput}
               disabled={isSending}
               aria-label={isListening ? "Stop voice input" : "Start voice input"}
               title={
                 isListening
-                  ? `Listening (${speechLang}) — click to stop`
-                  : `Dictate by voice (${speechLang})`
+                  ? "Listening — click to stop"
+                  : "Dictate by voice"
               }
             >
               {isListening ? <MicOff size={15} /> : <Mic size={15} />}

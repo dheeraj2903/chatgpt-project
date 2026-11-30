@@ -7,8 +7,6 @@ import { createMemory, queryMemory } from "../services/vector.service.js";
  * Verifies that the authenticated user owns the target chat (IDOR check).
  */
 export const verifyChatOwnership = async (chatId, userId) => {
-  // [STUDY NOTE]: WebSocket chat ownership IDOR check — ensures the authenticated socket user owns `chatIdStr`
-  // before loading history, querying vector memory, or persisting new messages.
   return chatModel.findOne({
     _id: chatId,
     user: userId,
@@ -43,6 +41,7 @@ export const prepareUserMessage = async ({
     return { vectors, userMessageId: null };
   }
 
+  // When editing a message, truncate it and all subsequent turns before re-saving
   if (editMessageId) {
     const targetMsg = await messageModel.findOne({
       _id: editMessageId,
@@ -95,8 +94,7 @@ export const prepareUserMessage = async ({
 export const fetchMemoryAndHistory = async ({ chatId, userIdStr, vectors }) => {
   console.time("Memory + History");
 
-  // [STUDY NOTE]: Cross-chat Pinecone vector memory + recent MongoDB history — fetches top-3 semantic memories
-  // scoped by `user: userIdStr` alongside the latest 20 messages of the current chat in parallel.
+  // Fetch top-3 user-scoped semantic memories alongside the latest 20 messages in this chat
   const [memory, chatHistory] = await Promise.all([
     queryMemory({
       queryVector: vectors,

@@ -1,6 +1,7 @@
 import { Type } from "@google/genai";
 import noteModel from "../models/note.model.js";
 
+// Gemini tool schemas for user-scoped notes and image generation
 const functionDeclarations = [
   {
     name: "save_note",
@@ -46,6 +47,7 @@ const functionDeclarations = [
 const getPollinationsFallbackUrl = (prompt) =>
   `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?nologo=true`;
 
+// Persists generated PNG buffers to ImageKit so image URLs stay valid in chat history
 const uploadToImageKit = async (buffer, fileName) => {
   const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
   if (!privateKey) {
@@ -75,6 +77,7 @@ const uploadToImageKit = async (buffer, fileName) => {
   return data?.url || null;
 };
 
+// Generates an image via Cloudflare Flux-1-Schnell and hosts it on ImageKit, falling back to Pollinations
 const generateImageWithCloudflare = async (prompt) => {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
@@ -83,43 +86,51 @@ const generateImageWithCloudflare = async (prompt) => {
     return getPollinationsFallbackUrl(prompt);
   }
 
-  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiToken}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ prompt }),
-  });
+  try {
+    const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ prompt }),
+    });
 
-  if (!response.ok) {
-    const errText = await response.text().catch(() => "");
-    throw new Error(`Cloudflare AI error (${response.status}): ${errText}`);
-  }
-
-  const contentType = response.headers.get("content-type") || "";
-  let imageBuffer;
-
-  if (contentType.startsWith("image/")) {
-    const arrayBuffer = await response.arrayBuffer();
-    imageBuffer = Buffer.from(arrayBuffer);
-  } else {
-    const json = await response.json();
-    const base64Image = json?.result?.image;
-    if (!base64Image) {
-      throw new Error("Cloudflare AI response did not contain a base64 image");
+    if (!response.ok) {
+      const errText = await response.text().catch(() => "");
+      throw new Error(`Cloudflare AI error (${response.status}): ${errText}`);
     }
-    const cleanBase64 = base64Image.replace(/^data:image\/\w+;base64,/, "");
-    imageBuffer = Buffer.from(cleanBase64, "base64");
+
+    const contentType = response.headers.get("content-type") || "";
+    let imageBuffer;
+
+    if (contentType.startsWith("image/")) {
+      const arrayBuffer = await response.arrayBuffer();
+      imageBuffer = Buffer.from(arrayBuffer);
+    } else {
+      const json = await response.json();
+      const base64Image = json?.result?.image;
+      if (!base64Image) {
+        throw new Error("Cloudflare AI response did not contain a base64 image");
+      }
+      const cleanBase64 = base64Image.replace(/^data:image\/\w+;base64,/, "");
+      imageBuffer = Buffer.from(cleanBase64, "base64");
+    }
+
+    const uploadedUrl = await uploadToImageKit(
+      imageBuffer,
+      `aurora-${Date.now()}.png`
+    );
+
+    return uploadedUrl || getPollinationsFallbackUrl(prompt);
+  } catch (error) {
+    console.warn(
+      "Cloudflare/ImageKit image generation failed, falling back to Pollinations:",
+      error?.message || error
+    );
+    return getPollinationsFallbackUrl(prompt);
   }
-
-  const uploadedUrl = await uploadToImageKit(
-    imageBuffer,
-    `aurora-${Date.now()}.png`
-  );
-
-  return uploadedUrl || getPollinationsFallbackUrl(prompt);
 };
 
 const getToolStatusLabel = (toolName) => {
@@ -135,6 +146,7 @@ const getToolStatusLabel = (toolName) => {
   }
 };
 
+// Dispatches Gemini function calls; note tools require an authenticated userId
 const executeAgentTool = async (name, args = {}, { userId } = {}) => {
   switch (name) {
     case "save_note": {

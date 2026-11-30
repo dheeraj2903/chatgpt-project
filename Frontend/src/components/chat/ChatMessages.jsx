@@ -3,6 +3,7 @@ import { Check, Copy, FileText, Pencil, RotateCcw, Square, Volume2, X } from "lu
 import MarkdownRenderer from "./MarkdownRenderer";
 import "./ChatMessages.scss";
 
+// Strip markdown syntax and emojis so Web Speech TTS reads natural prose
 const stripMarkdownForTTS = (text) => {
   if (!text) return "";
   return text
@@ -42,6 +43,7 @@ const ChatMessages = ({
   const isStreaming = messages.some((m) => m.isStreaming);
   const lastContent = messages[messages.length - 1]?.content || "";
 
+  // Use instant scroll during token streaming to avoid smooth-scroll lag
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: isStreaming ? "auto" : "smooth" });
   }, [messages.length, lastContent, isSending, isLoadingMessages, isStreaming]);
@@ -74,6 +76,7 @@ const ChatMessages = ({
     }
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
+    // Pick Hindi voice if Devanagari script is present, otherwise Indian English
     const hasDevanagari = /[\u0900-\u097F]/.test(cleanText);
     const targetLang = hasDevanagari ? "hi-IN" : "en-IN";
     utterance.lang = targetLang;
@@ -215,12 +218,23 @@ const ChatMessages = ({
                   </div>
                 </div>
               ) : m.type === "ai" ? (
-                <MarkdownRenderer content={m.content} />
+                m.isStreaming && !m.content ? (
+                  <div className="thinking-inline" aria-label="Aurora is thinking">
+                    <span className="thinking-dots" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                    <span className="thinking-shimmer-text">Aurora is thinking...</span>
+                  </div>
+                ) : (
+                  <MarkdownRenderer content={m.content} />
+                )
               ) : (
                 m.content
               )}
 
-              {m.isStreaming && <span className="stream-cursor" aria-hidden="true" />}
+              {m.isStreaming && m.content && <span className="stream-cursor" aria-hidden="true" />}
             </div>
 
             {!m.isStreaming && !isEditing && (
@@ -303,15 +317,12 @@ const ChatMessages = ({
       {isSending && !isStreaming && !agentStatus && (
         <div className="msg msg-ai pending" aria-label="Aurora is thinking">
           <div className="thinking-inline">
-            <span className="thinking-mark" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M12 3L4 20H8.2L9.9 16H14.1L15.8 20H20L12 3ZM10.9 13.2L12 10.2L13.1 13.2H10.9Z"
-                  fill="currentColor"
-                />
-              </svg>
+            <span className="thinking-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
             </span>
-            <span className="thinking-shimmer-text">Thinking...</span>
+            <span className="thinking-shimmer-text">Aurora is thinking...</span>
           </div>
         </div>
       )}

@@ -6,6 +6,7 @@ import { Check, AlertCircle, Info } from "lucide-react";
 import "react-toastify/dist/ReactToastify.css";
 
 function App() {
+  // Ping /api/health on mount to wake sleeping free-tier backend instances early
   useEffect(() => {
     const baseUrl = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
     fetch(`${baseUrl}/api/health`).catch(() => {});
@@ -22,9 +23,25 @@ function App() {
         newestOnTop
         theme="dark"
         icon={({ type }) => {
-          if (type === "error") return <AlertCircle size={15} className="aurora-toast-icon error" />;
-          if (type === "info") return <Info size={15} className="aurora-toast-icon" />;
-          return <Check size={15} className="aurora-toast-icon" />;
+          if (type === "error") {
+            return (
+              <span className="aurora-toast-badge error" aria-hidden="true">
+                <AlertCircle size={13} />
+              </span>
+            );
+          }
+          if (type === "info") {
+            return (
+              <span className="aurora-toast-badge info" aria-hidden="true">
+                <Info size={13} />
+              </span>
+            );
+          }
+          return (
+            <span className="aurora-toast-badge success" aria-hidden="true">
+              <Check size={13} />
+            </span>
+          );
         }}
       />
     </>

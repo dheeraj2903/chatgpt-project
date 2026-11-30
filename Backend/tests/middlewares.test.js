@@ -6,8 +6,10 @@ import {
   beforeEach,
   afterEach,
 } from "@jest/globals";
+import http from "http";
 import jwt from "jsonwebtoken";
 import { body } from "express-validator";
+import app from "../src/app.js";
 import ApiError from "../src/utils/ApiError.js";
 import errorHandler from "../src/middlewares/error.middleware.js";
 import { authUser } from "../src/middlewares/auth.middleware.js";
@@ -157,6 +159,24 @@ describe("Backend Middleware Unit Tests", () => {
 
       expect(next).toHaveBeenCalledTimes(1);
       expect(res.status).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("GET /api/health", () => {
+    test("returns 200 with { status: 'ok' }", async () => {
+      const server = http.createServer(app);
+      await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+
+      try {
+        const { port } = server.address();
+        const response = await fetch(`http://127.0.0.1:${port}/api/health`);
+        const data = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(data).toEqual(expect.objectContaining({ status: "ok" }));
+      } finally {
+        await new Promise((resolve) => server.close(resolve));
+      }
     });
   });
 });

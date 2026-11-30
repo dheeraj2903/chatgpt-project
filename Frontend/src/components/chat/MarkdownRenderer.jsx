@@ -76,6 +76,7 @@ const MarkdownRenderer = ({ content }) => {
           code({ className, children, ...props }) {
             const match = /language-(\w+)/.exec(className || "");
             const rawCode = String(children).replace(/\n$/, "");
+            // Treat fenced or multi-line code as a highlighted block; keep single-line spans inline
             const isBlock = Boolean(match) || rawCode.includes("\n");
 
             if (isBlock) {

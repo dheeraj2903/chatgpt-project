@@ -32,7 +32,7 @@
   z-index: 0;
 }
 
-/* ===== Left Showcase Panel (Desktop 46%) ===== */
+/* Left brand showcase panel (desktop >= 960px, 46% width) */
 .auth-showcase {
   display: none;
   position: relative;
@@ -212,7 +212,7 @@
   color: #e4e4e7;
 }
 
-/* ===== Right Auth Panel ===== */
+/* Right authentication form panel */
 .auth-panel {
   position: relative;
   z-index: 1;
@@ -278,7 +278,7 @@
   padding: 12px 0;
 }
 
-/* ===== Unified Frosted Obsidian Glass Card ===== */
+/* Frosted obsidian auth card */
 .auth-unified-card {
   width: 100%;
   max-width: 400px;
@@ -338,7 +338,7 @@
   line-height: 1.4;
 }
 
-/* ===== Crisp 12px Rounded Form Inputs & Submit Button ===== */
+/* Form controls and primary submit button */
 .auth-shell .auth-form {
   display: flex;
   flex-direction: column;
@@ -517,7 +517,7 @@
   }
 }
 
-/* ===== Light Mode ([data-theme="light"]) — Elevated Glass Card ===== */
+/* Light mode overrides for split-screen auth */
 [data-theme="light"] {
   .auth-shell {
     background: #f4f5f7;

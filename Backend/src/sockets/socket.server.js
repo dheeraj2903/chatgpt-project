@@ -17,6 +17,7 @@ const initSocketServer = (httpServer) => {
     },
   });
 
+  // Authenticate WebSocket handshake using the same HttpOnly JWT cookie as REST routes
   io.use(async (socket, next) => {
     const cookies = cookie.parse(socket.handshake.headers?.cookie || "");
 

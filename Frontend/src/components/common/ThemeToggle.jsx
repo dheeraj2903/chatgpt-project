@@ -16,7 +16,7 @@ const ThemeToggle = ({ showLabel = false, className = "" }) => {
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       <span className="theme-toggle-icon" aria-hidden="true">
-        {isDark ? <Sun size={15} /> : <Moon size={15} />}
+        {isDark ? <Sun size={17} /> : <Moon size={17} />}
       </span>
       {showLabel && (
         <span className="theme-toggle-label">

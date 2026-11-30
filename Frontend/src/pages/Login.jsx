@@ -33,7 +33,7 @@ const Login = () => {
       )
       .then(() => {
         localStorage.setItem("wasLoggedIn", "true");
-        toast.success("Login Successful 👋");
+        toast.success("Login Successful");
         navigate("/");
       })
       .catch((err) => {

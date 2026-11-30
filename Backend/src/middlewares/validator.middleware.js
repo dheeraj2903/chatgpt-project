@@ -1,5 +1,6 @@
 import { body, validationResult } from "express-validator";
 
+// Surface only the first validation error so frontend forms get a single clean message
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {

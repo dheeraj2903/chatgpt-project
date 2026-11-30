@@ -6,7 +6,7 @@ import { sendOtpEmail } from "../utils/sendEmail.js";
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
-// Automatic Switch: Render par ye true ho jayega, local par false
+// Cross-origin cookies require secure + sameSite: "none" in production (e.g. Render)
 const isProduction = process.env.NODE_ENV === "production";
 
 const registerUser = asyncHandler(async (req, res) => {
@@ -39,8 +39,8 @@ const registerUser = asyncHandler(async (req, res) => {
 
   res.cookie("token", token, {
     httpOnly: true,
-    secure: isProduction, // Local par false, Render par true
-    sameSite: isProduction ? "none" : "lax", // Production par cross-origin allow karega
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
     maxAge: 24 * 60 * 60 * 1000,
   });
 
@@ -103,6 +103,7 @@ const getMe = asyncHandler(async (req, res) => {
 });
 
 const logoutUser = asyncHandler(async (req, res) => {
+  // Cookie options must match set-cookie flags so browsers actually clear it
   res.clearCookie("token", {
     httpOnly: true,
     secure: isProduction,
@@ -155,6 +156,7 @@ const resetPassword = asyncHandler(async (req, res) => {
     );
   }
 
+  // OTP fields are excluded by default in userModel, so opt in explicitly
   const user = await userModel
     .findOne({ email })
     .select("+resetOtp +resetOtpExpiry");

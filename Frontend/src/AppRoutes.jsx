@@ -17,6 +17,7 @@ const AppRoutes = () => {
   useEffect(() => {
     const wasLoggedIn = localStorage.getItem("wasLoggedIn");
 
+    // Skip session check for first-time visitors to avoid unnecessary 401s
     if (!wasLoggedIn) {
       setUser(null);
       return;
@@ -42,7 +43,7 @@ const AppRoutes = () => {
     <BrowserRouter>
       <Routes>
         {/* Home always accessible */}
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home onUserChange={setUser} />} />
 
         {/* Guest only pages */}
         <Route

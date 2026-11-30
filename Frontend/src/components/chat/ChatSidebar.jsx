@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./ChatSidebar.scss";
 import ProfileMenu from "./ProfileMenu";
 import ThemeToggle from "../common/ThemeToggle.jsx";
 import AuroraLogo from "../common/AuroraLogo.jsx";
-import { Check, Pencil, Search, Trash2, X } from "lucide-react";
+import { MoreHorizontal, Pencil, Search, SquarePen, Trash2, X } from "lucide-react";
 
 const ChatSidebar = ({
   chats,
@@ -23,15 +23,65 @@ const ChatSidebar = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [editingChatId, setEditingChatId] = useState(null);
   const [editTitle, setEditTitle] = useState("");
+  const [openMenu, setOpenMenu] = useState(null);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+
+    const handleMouseDown = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setOpenMenu(null);
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setOpenMenu(null);
+      }
+    };
+
+    const handleClose = () => setOpenMenu(null);
+
+    document.addEventListener("mousedown", handleMouseDown);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleClose);
+    return () => {
+      document.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleClose);
+    };
+  }, [openMenu]);
 
   const filteredChats = chats.filter((c) =>
     (c.title || "New Chat").toLowerCase().includes(searchQuery.trim().toLowerCase())
   );
 
+  const toggleMenu = (e, chatId) => {
+    e.stopPropagation();
+    if (openMenu?.chatId === chatId) {
+      setOpenMenu(null);
+      return;
+    }
+    // Position popover in fixed viewport coords so it isn't clipped by .chat-list overflow
+    const rect = e.currentTarget.getBoundingClientRect();
+    const menuHeight = 86;
+    const top = Math.max(8, Math.min(rect.top, window.innerHeight - menuHeight - 12));
+    const left = rect.right + 8;
+    setOpenMenu({ chatId, top, left });
+  };
+
   const startEditing = (e, chat) => {
     e.stopPropagation();
+    setOpenMenu(null);
     setEditingChatId(chat._id);
     setEditTitle(chat.title || "");
+  };
+
+  const handleDeleteClick = (e, chatId) => {
+    e.stopPropagation();
+    setOpenMenu(null);
+    onDeleteChat(chatId);
   };
 
   const cancelEditing = (e) => {
@@ -71,8 +121,14 @@ const ChatSidebar = ({
         </button>
         <div className="sidebar-header-actions">
           <ThemeToggle />
-          <button type="button" className="small-btn" onClick={onNewChat}>
-            New
+          <button
+            type="button"
+            className="sidebar-header-icon-btn"
+            onClick={onNewChat}
+            aria-label="New chat"
+            title="New chat"
+          >
+            <SquarePen size={17} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -99,7 +155,7 @@ const ChatSidebar = ({
         )}
       </div>
 
-      <nav className="chat-list">
+      <nav className="chat-list" onScroll={() => openMenu && setOpenMenu(null)}>
         {isLoadingChats ? (
           <div className="sidebar-skeletons" aria-busy="true" aria-label="Loading chats">
             <div className="sidebar-skeleton-item skeleton-shimmer" />
@@ -112,11 +168,14 @@ const ChatSidebar = ({
           <>
             {filteredChats.map((c) => {
               const isEditing = editingChatId === c._id;
+              const isMenuOpen = openMenu?.chatId === c._id;
               return (
                 <div
                   key={c._id}
                   className={
-                    "chat-list-item-row " + (c._id === activeChatId ? "active" : "")
+                    "chat-list-item-row " +
+                    (c._id === activeChatId ? "active " : "") +
+                    (isMenuOpen ? "menu-open" : "")
                   }
                 >
                   {isEditing ? (
@@ -127,6 +186,7 @@ const ChatSidebar = ({
                         value={editTitle}
                         autoFocus
                         onChange={(e) => setEditTitle(e.target.value)}
+                        onBlur={() => cancelEditing()}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.preventDefault();
@@ -138,22 +198,6 @@ const ChatSidebar = ({
                         }}
                         aria-label="Rename chat title"
                       />
-                      <button
-                        type="button"
-                        className="chat-action-btn confirm"
-                        onClick={(e) => submitRename(e, c._id)}
-                        aria-label="Save title"
-                      >
-                        <Check size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="chat-action-btn"
-                        onClick={cancelEditing}
-                        aria-label="Cancel rename"
-                      >
-                        <X size={14} />
-                      </button>
                     </div>
                   ) : (
                     <>
@@ -165,25 +209,54 @@ const ChatSidebar = ({
                         <span className="title-line">{c.title}</span>
                       </button>
 
-                      <div className="chat-row-actions">
+                      <div
+                        className="chat-row-actions"
+                        ref={isMenuOpen ? menuRef : null}
+                      >
                         <button
                           type="button"
-                          className="chat-action-btn"
-                          onClick={(e) => startEditing(e, c)}
-                          aria-label="Rename chat"
-                          title="Rename"
+                          className={
+                            "chat-menu-trigger " + (isMenuOpen ? "open" : "")
+                          }
+                          onClick={(e) => toggleMenu(e, c._id)}
+                          aria-label="Chat options"
+                          aria-expanded={isMenuOpen}
+                          aria-haspopup="menu"
                         >
-                          <Pencil size={14} />
+                          <MoreHorizontal size={15} />
                         </button>
-                        <button
-                          type="button"
-                          className="delete-chat-btn"
-                          onClick={() => onDeleteChat(c._id)}
-                          aria-label="Delete chat"
-                          title="Delete"
-                        >
-                          <Trash2 size={14} />
-                        </button>
+
+                        {isMenuOpen && (
+                          <div
+                            className="chat-row-popover"
+                            role="menu"
+                            style={{
+                              position: "fixed",
+                              top: `${openMenu.top}px`,
+                              left: `${openMenu.left}px`,
+                              zIndex: 9999,
+                            }}
+                          >
+                            <button
+                              type="button"
+                              className="chat-popover-item"
+                              role="menuitem"
+                              onClick={(e) => startEditing(e, c)}
+                            >
+                              <Pencil size={14} aria-hidden="true" />
+                              <span>Rename</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="chat-popover-item danger"
+                              role="menuitem"
+                              onClick={(e) => handleDeleteClick(e, c._id)}
+                            >
+                              <Trash2 size={14} aria-hidden="true" />
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </>
                   )}
