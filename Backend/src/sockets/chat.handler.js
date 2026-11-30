@@ -17,6 +17,18 @@ const CUSTOM_TOOL_PATTERNS = [
   /\b(image\s+banao|photo\s+banao|tasveer\s+banao)\b/i,
 ];
 
+const FRIENDLY_AI_ERROR =
+  "Aurora hit a temporary connection issue. Please try again.";
+
+// Strip raw JSON SDK payloads so users never see internal API error dumps
+const formatUserErrorMessage = (err) => {
+  const raw = String(err?.message || "").trim();
+  if (!raw || raw.startsWith("{") || raw.includes('"error"')) {
+    return FRIENDLY_AI_ERROR;
+  }
+  return raw;
+};
+
 const shouldUseCustomTools = (text = "") => {
   const normalized = text.trim();
   if (!normalized) return false;
@@ -26,7 +38,7 @@ const shouldUseCustomTools = (text = "") => {
 /**
  * Registers chat-related socket event listeners on a connected socket.
  */
-const registerChatHandlers = (socket) => {
+const registerChatHandlers = (socket, io) => {
   // Tracks the active Gemini stream so stop-generation or disconnect aborts it immediately
   let activeAbortController = null;
 
@@ -99,6 +111,18 @@ const registerChatHandlers = (socket) => {
         userIdStr,
         vectors,
       });
+
+      // Generate a concise AI title in the background on the chat's first user message
+      if (userMessageId && !isRegenerate && !editMessageId && chatHistory.length === 1) {
+        aiService
+          .generateChatTitle(
+            chatIdStr,
+            userContent || attachment?.name,
+            io,
+            userIdStr
+          )
+          .catch(() => {});
+      }
 
       // Attach binary images/PDFs as inlineData on the latest user turn; decode text/code files inline
       const stm = chatHistory.map((item, idx) => {
@@ -178,7 +202,7 @@ const registerChatHandlers = (socket) => {
         }
         console.error("[GEMINI ERROR]", geminiErr);
         socket.emit("ai-error", {
-          message: geminiErr?.message || "Failed to process request with AI",
+          message: FRIENDLY_AI_ERROR,
           chat: chatIdStr,
         });
         return;
@@ -218,7 +242,7 @@ const registerChatHandlers = (socket) => {
       } else {
         console.error(err);
         socket.emit("ai-error", {
-          message: err?.message || "Something went wrong",
+          message: formatUserErrorMessage(err),
           chat: chatIdStr,
         });
       }

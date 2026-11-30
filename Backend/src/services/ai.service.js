@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import chatModel from "../models/chat.model.js";
 import {
   functionDeclarations,
   executeAgentTool,
@@ -43,8 +44,14 @@ const buildSystemInstruction = (mode = "general") => {
   return `${BASE_SYSTEM_INSTRUCTION}\n${modeNote}`;
 };
 
+const FALLBACK_MODELS = [
+  "gemini-2.5-flash",
+  "gemini-3.8-flash",
+  "gemini-2.5-flash-lite",
+];
+
 const generateResponse = async (content, mode = "general") => {
-  const models = ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-1.5-flash"];
+  const models = FALLBACK_MODELS;
 
   let lastError;
 
@@ -74,7 +81,7 @@ const generateResponseStream = async (
   content,
   { onChunk, signal, mode = "general", tools } = {}
 ) => {
-  const models = ["gemini-2.5-flash", "gemini-1.5-flash"];
+  const models = FALLBACK_MODELS;
   let lastError;
   const systemInstruction = buildSystemInstruction(mode);
 
@@ -131,7 +138,7 @@ const generateAgentResponseStream = async (
   contents,
   { onChunk, onStatus, signal, mode = "general", userId } = {}
 ) => {
-  const models = ["gemini-2.5-flash", "gemini-1.5-flash"];
+  const models = FALLBACK_MODELS;
   const systemInstruction = buildSystemInstruction(mode);
   const tools = [{ functionDeclarations }];
   const conversation = [...contents];
@@ -239,9 +246,53 @@ const generateVector = async (content) => {
   return response.embeddings[0].values;
 };
 
+// Generates a short 3-5 word title for a new chat in the background without blocking the reply stream
+const generateChatTitle = async (chatId, firstMessage, io, userId) => {
+  try {
+    const trimmedMessage = String(firstMessage || "").trim();
+    if (!chatId || !trimmedMessage || !userId) return;
+
+    const titleModels = ["gemini-2.5-flash", "gemini-3.8-flash"];
+    let response = null;
+
+    for (const model of titleModels) {
+      try {
+        response = await ai.models.generateContent({
+          model,
+          contents: `Summarize the following user message into a concise 3 to 5 word chat title. Return only plain text with no quotes, markdown, or trailing punctuation.\n\nMessage: ${trimmedMessage.slice(0, 500)}`,
+          config: {
+            temperature: 0.4,
+            thinkingConfig: { thinkingBudget: 0 },
+            maxOutputTokens: 30,
+          },
+        });
+        if (response?.text) break;
+      } catch {
+        // Try next fallback model
+      }
+    }
+
+    const rawTitle = (response?.text || "")
+      .replace(/["'`*_#]/g, "")
+      .replace(/[.!?:;,\n\r]+$/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const title = rawTitle.slice(0, 60);
+    // Guard against partial/truncated outputs overwriting the initial fallback title
+    if (!title || title.length < 4) return;
+
+    await chatModel.findByIdAndUpdate(chatId, { title });
+    io?.to(userId.toString()).emit("chat_title_updated", { chatId, title });
+  } catch {
+    // Keep the immediate truncated fallback title if AI title generation fails
+  }
+};
+
 export {
   generateResponse,
   generateResponseStream,
   generateAgentResponseStream,
   generateVector,
+  generateChatTitle,
 };

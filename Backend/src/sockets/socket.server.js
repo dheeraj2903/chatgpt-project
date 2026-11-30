@@ -40,7 +40,9 @@ const initSocketServer = (httpServer) => {
 
   io.on("connection", (socket) => {
     console.log("Connected:", socket.id, socket.user.email);
-    registerChatHandlers(socket);
+    // Join user-scoped room so background updates (e.g. AI chat titles) reach the user's tabs
+    socket.join(socket.user._id.toString());
+    registerChatHandlers(socket, io);
   });
 };
 

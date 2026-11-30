@@ -50,6 +50,16 @@ const chatSlice = createSlice({
       }));
     },
 
+    // Updates a chat's title in-place (e.g. from background AI title generation)
+    updateChatTitle(state, action) {
+      const { chatId, title } = action.payload || {};
+      if (!chatId || !title) return;
+      const chat = state.chats.find((c) => c._id === chatId);
+      if (chat) {
+        chat.title = title;
+      }
+    },
+
     addUserMessage: {
       reducer(state, action) {
         const { chatId, message } = action.payload;
@@ -107,6 +117,7 @@ export const {
   addUserMessage,
   addAIMessage,
   setChats,
+  updateChatTitle,
 } = chatSlice.actions;
 
 export default chatSlice.reducer;

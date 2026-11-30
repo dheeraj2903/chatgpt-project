@@ -20,6 +20,7 @@ import {
   sendingStarted,
   sendingFinished,
   setChats,
+  updateChatTitle,
 } from "../store/chatSlice.js";
 
 const getFirstName = (user) => {
@@ -229,6 +230,12 @@ const Home = ({ onUserChange }) => {
       const statusText =
         typeof payload === "string" ? payload : payload?.status || "";
       setAgentStatus(statusText);
+    });
+
+    tempSocket.on("chat_title_updated", ({ chatId, title }) => {
+      if (chatId && title) {
+        dispatch(updateChatTitle({ chatId, title }));
+      }
     });
 
     tempSocket.on("ai-chunk", ({ chat, chunk }) => {
