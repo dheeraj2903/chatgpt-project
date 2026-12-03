@@ -39,27 +39,34 @@
   background: transparent;
   border: 1px solid #2a2a2a;
   color: #ddd;
-  padding: 8px 14px;
-  border-radius: 8px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.875rem;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .cancel-btn:hover {
   background: #1a1a1a;
-  color: #8d8888;
+  color: #ffffff;
+  border-color: #3f3f46;
 }
 
 .delete-btn {
-  background: #ff4d4d;
-  border: none;
-  color: white;
-  padding: 8px 14px;
-  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #f87171;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.875rem;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .delete-btn:hover {
-  background: #ff2f2f;
+  background: rgba(239, 68, 68, 0.24);
 }
 
 @keyframes fadeIn {

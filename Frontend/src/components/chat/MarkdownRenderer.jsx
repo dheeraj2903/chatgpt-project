@@ -56,8 +56,7 @@ const CodeBlock = ({ language, value }) => {
         }}
         codeTagProps={{
           style: {
-            fontFamily:
-              'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+            fontFamily: "'JetBrains Mono', monospace",
           },
         }}
       >

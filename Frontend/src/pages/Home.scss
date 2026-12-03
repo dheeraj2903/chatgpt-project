@@ -206,7 +206,7 @@
 .chat-welcome h1 {
     font-size: clamp(1.85rem, 3.8vw, 2.45rem);
     font-weight: 600;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
     margin: 0;
     background: linear-gradient(135deg, #ffffff 30%, #d4d4d8 68%, #71717a 100%);
     -webkit-background-clip: text;
@@ -232,7 +232,7 @@
     font-size: 26px;
     font-weight: 600;
     color: #f3f4f6;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     max-width: 560px;
     line-height: 1.25;
 }
@@ -365,21 +365,13 @@
 }
 
 /* Scrollbar styling */
-.chat-layout.minimal .messages::-webkit-scrollbar {
-    width: 8px;
-}
+.chat-layout.minimal .messages {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 
-.chat-layout.minimal .messages::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.chat-layout.minimal .messages::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 6px;
-}
-
-.chat-layout.minimal .messages::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.18);
+    &::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 
@@ -430,9 +422,9 @@
     }
 
     .chat-layout.minimal .msg-user .msg-bubble {
-        background: #09090b;
-        border-color: #09090b;
-        color: #ffffff;
+        background: #f1f3f5;
+        border: 1px solid #e2e8f0;
+        color: #111827;
     }
 
     .chat-layout.minimal .msg-role {
@@ -501,11 +493,4 @@
         color: #52525b;
     }
 
-    .chat-layout.minimal .messages::-webkit-scrollbar-thumb {
-        background: rgba(9, 9, 11, 0.15);
-    }
-
-    .chat-layout.minimal .messages::-webkit-scrollbar-thumb:hover {
-        background: rgba(9, 9, 11, 0.25);
-    }
 }

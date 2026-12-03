@@ -4,6 +4,35 @@ A full-stack conversational AI assistant built with React, Express, Socket.IO, M
 
 **Live Demo:** [https://chatgpt-project-duvl.onrender.com](https://chatgpt-project-duvl.onrender.com)
 
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React, Redux Toolkit, SCSS, Socket.IO Client, React Markdown |
+| **Backend** | Node.js, Express, Socket.IO, JWT (`httpOnly` Cookies), Express Validator |
+| **AI & Memory** | `@google/genai` (Native Function Calling & Streaming), Pinecone Vector DB, Cloudflare Workers AI (FLUX) |
+| **Database & Storage** | MongoDB (Mongoose), ImageKit |
+| **Testing & Security** | Jest, Supertest, Helmet, Express Rate Limit |
+
+---
+
+## Project Structure
+
+```text
+Aurora-Ai-Project/
+├── Backend/
+│   ├── src/
+│   │   ├── controllers/   # Auth, chat, note, and PDF handlers
+│   │   ├── middlewares/   # JWT auth, rate limiters, validation, error handler
+│   │   ├── models/        # Mongoose schemas (User, Chat, Message, Note)
+│   │   ├── routes/        # REST API endpoints + /api/health
+│   │   ├── services/      # Gemini orchestration, Pinecone memory, image & email services
+│   │   └── sockets/       # Real-time Socket.IO streaming & tool execution
+│   └── tests/             # Jest & Supertest API/health test suites
+└── Frontend/
+    └── src/               # React UI, Redux slices, SCSS themes, and Socket client
+```
+
 ---
 
 ## Core Features

@@ -2,15 +2,17 @@ import chatModel from "../models/chat.model.js";
 import messageModel from "../models/message.model.js";
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { formatSmartTitle } from "../utils/formatSmartTitle.js";
 
 const createChat = asyncHandler(async (req, res) => {
   const { title } = req.body;
 
   const user = req.user;
+  const formattedTitle = formatSmartTitle(title);
 
   const chat = await chatModel.create({
     user: user._id,
-    title,
+    title: formattedTitle,
   });
 
   res.status(201).json({

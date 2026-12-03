@@ -11,13 +11,22 @@ html, body {
 
 body {
   margin: 0;
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
   background: var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  line-height: 1.5;
+  letter-spacing: -0.01em;
+  line-height: 1.68;
   color-scheme: light dark;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: -0.03em;
+}
+
+input, textarea, select, button {
+  font-family: inherit;
 }
 
 /* Links */

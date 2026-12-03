@@ -19,7 +19,7 @@
   z-index: 40;
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
-  padding-top: 52px;
+  padding-top: 0;
 }
 
 .chat-sidebar.open {
@@ -72,7 +72,6 @@
 }
 
 .sidebar-brand-logo {
-  color: #ffffff;
   flex-shrink: 0;
 }
 
@@ -421,8 +420,7 @@
 
 /* ===== Additive Light Mode ===== */
 [data-theme="light"] {
-  .sidebar-brand,
-  .sidebar-brand-logo {
+  .sidebar-brand {
     color: #09090b;
   }
 

@@ -3,6 +3,23 @@ import messageModel from "../models/message.model.js";
 import * as aiService from "../services/ai.service.js";
 import { createMemory, queryMemory } from "../services/vector.service.js";
 
+const MIN_EMBEDDING_LENGTH = 15;
+
+// Generates an embedding when text is long enough; logs a warning and returns null on rate-limit/errors
+const safeGenerateVector = async (text) => {
+  const trimmed = String(text || "").trim();
+  if (trimmed.length < MIN_EMBEDDING_LENGTH) {
+    return null;
+  }
+
+  try {
+    return await aiService.generateVector(trimmed);
+  } catch (err) {
+    console.warn("[EMBEDDING] Skipping vector due to error:", err?.message || err);
+    return null;
+  }
+};
+
 /**
  * Verifies that the authenticated user owns the target chat (IDOR check).
  */
@@ -36,8 +53,8 @@ export const prepareUserMessage = async ({
     const lastUserMsg = await messageModel
       .findOne({ chat: chatId, role: "user" })
       .sort({ createdAt: -1 });
-    const textForVector = lastUserMsg?.content || userContent || "context";
-    const vectors = await aiService.generateVector(textForVector);
+    const textForVector = lastUserMsg?.content || userContent || "";
+    const vectors = await safeGenerateVector(textForVector);
     return { vectors, userMessageId: null };
   }
 
@@ -69,21 +86,23 @@ export const prepareUserMessage = async ({
       attachmentName: attachment?.name || null,
       attachmentType: attachment?.mimeType || null,
     }),
-    aiService.generateVector(storedText),
+    safeGenerateVector(storedText),
   ]);
   console.timeEnd("USER MESSAGE");
 
   const userMessageId = message._id.toString();
 
-  createMemory({
-    vectors,
-    messageId: userMessageId,
-    metadata: {
-      chat: chatId,
-      user: userIdStr,
-      text: storedText,
-    },
-  }).catch(console.error);
+  if (vectors) {
+    createMemory({
+      vectors,
+      messageId: userMessageId,
+      metadata: {
+        chat: chatId,
+        user: userIdStr,
+        text: storedText,
+      },
+    }).catch((err) => console.warn("[VECTOR] Upsert failed:", err?.message || err));
+  }
 
   return { vectors, userMessageId };
 };
@@ -96,13 +115,15 @@ export const fetchMemoryAndHistory = async ({ chatId, userIdStr, vectors }) => {
 
   // Fetch top-3 user-scoped semantic memories alongside the latest 20 messages in this chat
   const [memory, chatHistory] = await Promise.all([
-    queryMemory({
-      queryVector: vectors,
-      limit: 3,
-      metadata: {
-        user: userIdStr,
-      },
-    }),
+    vectors
+      ? queryMemory({
+          queryVector: vectors,
+          limit: 3,
+          metadata: {
+            user: userIdStr,
+          },
+        })
+      : Promise.resolve([]),
 
     messageModel
       .find({
@@ -180,20 +201,22 @@ export const saveModelResponse = async ({
       content: responseText,
       role: "model",
     }),
-    aiService.generateVector(responseText),
+    safeGenerateVector(responseText),
   ]);
 
   const responseMessageId = responseMessage._id.toString();
 
-  createMemory({
-    vectors: responseVectors,
-    messageId: responseMessageId,
-    metadata: {
-      chat: chatId,
-      user: userIdStr,
-      text: responseText,
-    },
-  }).catch(console.error);
+  if (responseVectors) {
+    createMemory({
+      vectors: responseVectors,
+      messageId: responseMessageId,
+      metadata: {
+        chat: chatId,
+        user: userIdStr,
+        text: responseText,
+      },
+    }).catch((err) => console.warn("[VECTOR] Upsert failed:", err?.message || err));
+  }
 
   return responseMessageId;
 };

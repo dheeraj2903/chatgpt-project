@@ -1,17 +1,16 @@
-import { Type } from "@google/genai";
 import noteModel from "../models/note.model.js";
 
-// Gemini tool schemas for user-scoped notes and image generation
+// Tool schemas for user-scoped notes and image generation
 const functionDeclarations = [
   {
     name: "save_note",
     description:
       "Save a personal note or reminder for the logged-in user in MongoDB.",
     parameters: {
-      type: Type.OBJECT,
+      type: "object",
       properties: {
         content: {
-          type: Type.STRING,
+          type: "string",
           description: "The note or reminder text to save.",
         },
       },
@@ -23,7 +22,7 @@ const functionDeclarations = [
     description:
       "Fetch the logged-in user's saved notes and reminders from MongoDB.",
     parameters: {
-      type: Type.OBJECT,
+      type: "object",
       properties: {},
     },
   },
@@ -32,10 +31,10 @@ const functionDeclarations = [
     description:
       "Generate an image from a descriptive text prompt and return its URL so it can be embedded in Markdown as ![Generated Image](imageUrl).",
     parameters: {
-      type: Type.OBJECT,
+      type: "object",
       properties: {
         prompt: {
-          type: Type.STRING,
+          type: "string",
           description: "Detailed visual prompt describing the image to generate.",
         },
       },
@@ -43,6 +42,16 @@ const functionDeclarations = [
     },
   },
 ];
+
+// OpenAI-compatible tool definitions for Groq / OpenRouter
+const openAITools = functionDeclarations.map((fn) => ({
+  type: "function",
+  function: {
+    name: fn.name,
+    description: fn.description,
+    parameters: fn.parameters,
+  },
+}));
 
 const getPollinationsFallbackUrl = (prompt) =>
   `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?nologo=true`;
@@ -200,4 +209,9 @@ const executeAgentTool = async (name, args = {}, { userId } = {}) => {
   }
 };
 
-export { functionDeclarations, executeAgentTool, getToolStatusLabel };
+export {
+  functionDeclarations,
+  openAITools,
+  executeAgentTool,
+  getToolStatusLabel,
+};

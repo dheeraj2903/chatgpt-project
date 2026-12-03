@@ -136,13 +136,21 @@ const ChatMessages = ({
           <div className="skeleton-bubble skeleton-shimmer skeleton-user" />
         </div>
         <div className="msg msg-ai">
-          <div className="skeleton-bubble skeleton-shimmer skeleton-ai-lg" />
+          <div className="skeleton-ai-group">
+            <div className="skeleton-line skeleton-shimmer skeleton-line-1" />
+            <div className="skeleton-line skeleton-shimmer skeleton-line-2" />
+            <div className="skeleton-line skeleton-shimmer skeleton-line-3" />
+          </div>
         </div>
         <div className="msg msg-user">
           <div className="skeleton-bubble skeleton-shimmer skeleton-user-sm" />
         </div>
         <div className="msg msg-ai">
-          <div className="skeleton-bubble skeleton-shimmer skeleton-ai-md" />
+          <div className="skeleton-ai-group skeleton-ai-group-sm">
+            <div className="skeleton-line skeleton-shimmer skeleton-line-1" />
+            <div className="skeleton-line skeleton-shimmer skeleton-line-2" />
+            <div className="skeleton-line skeleton-shimmer skeleton-line-3" />
+          </div>
         </div>
       </div>
     );

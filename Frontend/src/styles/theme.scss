@@ -19,15 +19,16 @@
   --color-focus-ring: 0 0 0 2px rgba(255, 255, 255, 0.22);
 
   /* Skeleton Shimmer */
-  --skeleton-base: #1e232d;
-  --skeleton-highlight: #2e3545;
+  --skeleton-base: rgba(255, 255, 255, 0.04);
+  --skeleton-highlight: rgba(255, 255, 255, 0.12);
 
   /* Elevation */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.6);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
 
   /* Typography */
-  --font-sans: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
@@ -67,8 +68,8 @@
   --color-focus-ring: 0 0 0 2px rgba(9, 9, 11, 0.18);
 
   /* Skeleton Shimmer */
-  --skeleton-base: #e2e6ec;
-  --skeleton-highlight: #f5f7fa;
+  --skeleton-base: rgba(15, 23, 42, 0.05);
+  --skeleton-highlight: rgba(15, 23, 42, 0.12);
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.08);
 }
