@@ -1,6 +1,6 @@
 import noteModel from "../models/note.model.js";
 
-// Tool schemas for user-scoped notes and image generation
+// User-scoped notes aur image generation ke tool schemas
 const functionDeclarations = [
   {
     name: "save_note",
@@ -43,7 +43,7 @@ const functionDeclarations = [
   },
 ];
 
-// OpenAI-compatible tool definitions for Groq / OpenRouter
+// Groq / OpenRouter ke liye OpenAI-compatible tool format
 const openAITools = functionDeclarations.map((fn) => ({
   type: "function",
   function: {
@@ -53,10 +53,7 @@ const openAITools = functionDeclarations.map((fn) => ({
   },
 }));
 
-const getPollinationsFallbackUrl = (prompt) =>
-  `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?nologo=true`;
-
-// Persists generated PNG buffers to ImageKit so image URLs stay valid in chat history
+// Generated PNG ko ImageKit pe upload kar rahe hain taaki chat history me URL hamesha valid rahe
 const uploadToImageKit = async (buffer, fileName) => {
   const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
   if (!privateKey) {
@@ -86,13 +83,16 @@ const uploadToImageKit = async (buffer, fileName) => {
   return data?.url || null;
 };
 
-// Generates an image via Cloudflare Flux-1-Schnell and hosts it on ImageKit, falling back to Pollinations
+// Cloudflare Flux-1-Schnell se image generate karke ImageKit pe host kar rahe hain (fail hone par inline base64 fallback)
 const generateImageWithCloudflare = async (prompt) => {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
   if (!accountId || !apiToken) {
-    return getPollinationsFallbackUrl(prompt);
+    return {
+      error:
+        "Image generation is not configured (missing Cloudflare credentials).",
+    };
   }
 
   try {
@@ -108,7 +108,9 @@ const generateImageWithCloudflare = async (prompt) => {
 
     if (!response.ok) {
       const errText = await response.text().catch(() => "");
-      throw new Error(`Cloudflare AI error (${response.status}): ${errText}`);
+      return {
+        error: `Cloudflare AI error (${response.status}): ${errText || "Request failed"}`,
+      };
     }
 
     const contentType = response.headers.get("content-type") || "";
@@ -121,24 +123,35 @@ const generateImageWithCloudflare = async (prompt) => {
       const json = await response.json();
       const base64Image = json?.result?.image;
       if (!base64Image) {
-        throw new Error("Cloudflare AI response did not contain a base64 image");
+        return {
+          error: "Cloudflare AI response did not contain a base64 image.",
+        };
       }
       const cleanBase64 = base64Image.replace(/^data:image\/\w+;base64,/, "");
       imageBuffer = Buffer.from(cleanBase64, "base64");
     }
 
-    const uploadedUrl = await uploadToImageKit(
-      imageBuffer,
-      `aurora-${Date.now()}.png`
-    );
+    let uploadedUrl = null;
+    try {
+      uploadedUrl = await uploadToImageKit(
+        imageBuffer,
+        `aurora-${Date.now()}.png`
+      );
+    } catch (uploadError) {
+      console.warn(
+        "ImageKit upload failed, falling back to inline base64 PNG:",
+        uploadError?.message || uploadError
+      );
+    }
 
-    return uploadedUrl || getPollinationsFallbackUrl(prompt);
+    const imageUrl =
+      uploadedUrl || `data:image/png;base64,${imageBuffer.toString("base64")}`;
+    return { imageUrl };
   } catch (error) {
-    console.warn(
-      "Cloudflare/ImageKit image generation failed, falling back to Pollinations:",
-      error?.message || error
-    );
-    return getPollinationsFallbackUrl(prompt);
+    console.error("Cloudflare image generation failed:", error?.message || error);
+    return {
+      error: error?.message || "Image generation failed.",
+    };
   }
 };
 
@@ -155,7 +168,7 @@ const getToolStatusLabel = (toolName) => {
   }
 };
 
-// Dispatches Gemini function calls; note tools require an authenticated userId
+// Tool calls dispatch karta hai; notes wale tools ke liye logged-in userId zaroori hai
 const executeAgentTool = async (name, args = {}, { userId } = {}) => {
   switch (name) {
     case "save_note": {
@@ -200,8 +213,17 @@ const executeAgentTool = async (name, args = {}, { userId } = {}) => {
       if (!prompt) {
         return { error: "Image prompt cannot be empty." };
       }
-      const imageUrl = await generateImageWithCloudflare(prompt);
-      return { imageUrl };
+      const result = await generateImageWithCloudflare(prompt);
+      if (result?.error || !result?.imageUrl) {
+        return { error: result?.error || "Failed to generate image." };
+      }
+      const { imageUrl } = result;
+      return {
+        imageUrl,
+        markdown: `![Generated Image](${imageUrl})`,
+        instruction:
+          "Embed this exact Markdown image syntax directly in your reply without turning it into a plain link.",
+      };
     }
 
     default:

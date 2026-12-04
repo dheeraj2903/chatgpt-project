@@ -74,6 +74,10 @@
     margin: 10px 0;
 }
 
+.msg-bubble .markdown-image-wrapper img {
+    margin: 0;
+}
+
 .msg-user .msg-bubble {
     white-space: pre-wrap;
     background: #18181b;
@@ -88,6 +92,12 @@
     border-color: rgba(255, 255, 255, 0.08);
     border-radius: 16px;
     animation: fadeIn 0.2s ease;
+}
+
+.msg-ai .msg-bubble:has(.markdown-image-wrapper) {
+    padding: 0;
+    background: transparent;
+    border: none;
 }
 
 .msg-error .msg-bubble {
@@ -377,9 +387,9 @@
     width: 100%;
     resize: vertical;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: #09090b;
-    color: #fafafa;
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
     font: inherit;
     font-size: 0.9rem;
     line-height: 1.45;
@@ -388,7 +398,7 @@
 }
 
 .msg-edit-textarea:focus {
-    border-color: rgba(255, 255, 255, 0.32);
+    border-color: var(--color-text-muted);
 }
 
 .msg-edit-actions {
@@ -408,27 +418,27 @@
     font-size: 0.76rem;
     font-weight: 500;
     cursor: pointer;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--color-border);
 }
 
 .msg-edit-cancel {
     background: transparent;
-    color: #a1a1aa;
+    color: var(--color-text-muted);
 }
 
 .msg-edit-cancel:hover {
-    background: rgba(255, 255, 255, 0.06);
-    color: #fafafa;
+    background: var(--color-surface-hover);
+    color: var(--color-text);
 }
 
 .msg-edit-save {
-    background: #fafafa;
-    color: #09090b;
-    border-color: #fafafa;
+    background: var(--color-primary);
+    color: var(--color-bg);
+    border-color: var(--color-primary);
 }
 
 .msg-edit-save:hover:not(:disabled) {
-    background: #e4e4e7;
+    background: var(--color-primary-hover);
 }
 
 .msg-edit-save:disabled {
@@ -464,6 +474,12 @@
     .msg-ai .msg-bubble {
         background: #ffffff;
         border-color: rgba(9, 9, 11, 0.1);
+    }
+
+    .msg-ai .msg-bubble:has(.markdown-image-wrapper) {
+        padding: 0;
+        background: transparent;
+        border: none;
     }
 
     .msg-error .msg-bubble {

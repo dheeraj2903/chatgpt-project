@@ -1,6 +1,12 @@
 const FILLER_PREFIX_REGEX =
   /^(?:can you|could you|would you|will you|please|explain me about|explain to me|explain|tell me about|tell me|what is|what are|how do i|how to|help me with|give me|write an|write a)\s+/i;
 
+const REFUSAL_TITLE_REGEX =
+  /^(?:i['’]?m\s+sorry|i\s+cannot|i\s+can['’]?t|sorry|apologies|as\s+an\s+ai|i\s+am\s+unable|unable\s+to)\b/i;
+
+export const isRefusalTitle = (title) =>
+  REFUSAL_TITLE_REGEX.test(String(title || "").trim());
+
 const toTitleCase = (str) =>
   str
     .split(" ")
@@ -28,7 +34,7 @@ export const formatSmartTitle = (rawMessage) => {
     .replace(/[?!.]+$/g, "")
     .trim();
 
-  if (!cleaned) return "New Chat";
+  if (!cleaned || isRefusalTitle(cleaned)) return "New Chat";
 
   let stripped = cleaned;
   let prev;
@@ -43,4 +49,22 @@ export const formatSmartTitle = (rawMessage) => {
   const titled = toTitleCase(base);
 
   return trimAtWordBoundary(titled, 36) || "New Chat";
+};
+
+/**
+ * Rejects empty, truncated, or refusal LLM titles and falls back to a clean title from the user's message.
+ */
+export const sanitizeChatTitle = (rawTitle, fallbackMessage) => {
+  const cleaned = String(rawTitle || "")
+    .replace(/["'`*_#]/g, "")
+    .replace(/[.!?:;,\n\r]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+
+  if (!cleaned || cleaned.length < 4 || isRefusalTitle(cleaned)) {
+    return formatSmartTitle(fallbackMessage);
+  }
+
+  return cleaned;
 };

@@ -7,6 +7,7 @@ const AI_MODES = [
   { id: "general", label: "General" },
   { id: "code", label: "Code Expert" },
   { id: "concise", label: "Concise" },
+  { id: "image", label: "Image" },
 ];
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB

@@ -42,7 +42,7 @@ const getChats = asyncHandler(async (req, res) => {
   });
 });
 
-// Scope lookup to req.user._id so users cannot read another user's messages
+// req.user._id check karke ensure kar rahe hain ki koi aur user messages na padh sake
 const getMessages = asyncHandler(async (req, res) => {
   const chatId = req.params.id;
   const chat = await chatModel.findOne({ _id: chatId, user: req.user._id });
@@ -61,7 +61,7 @@ const getMessages = asyncHandler(async (req, res) => {
   });
 });
 
-// Atomic ownership-checked rename via PATCH /api/chat/:id
+// Ownership verify karke chat title update kar rahe hain
 const renameChat = asyncHandler(async (req, res) => {
   const chatId = req.params.id;
   const userId = req.user._id;
@@ -105,7 +105,7 @@ const deleteChat = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Chat not found");
   }
 
-  // Cascade-delete all messages belonging to the deleted chat
+  // Chat delete hone par uske saare messages bhi clean kar rahe hain
   await messageModel.deleteMany({ chat: chatId });
 
   res.status(200).json({

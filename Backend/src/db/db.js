@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 
+// Startup pe MongoDB connection establish kar rahe hain
 const connectDb = async ()=> {
     try {
         await mongoose.connect(process.env.MONGO_URI);

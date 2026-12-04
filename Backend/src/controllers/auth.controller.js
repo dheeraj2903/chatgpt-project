@@ -6,7 +6,7 @@ import { sendOtpEmail } from "../utils/sendEmail.js";
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
-// Cross-origin cookies require secure + sameSite: "none" in production (e.g. Render)
+// Production me cross-origin cookies ke liye secure + sameSite: "none" zaroori hota hai
 const isProduction = process.env.NODE_ENV === "production";
 
 const registerUser = asyncHandler(async (req, res) => {
@@ -103,7 +103,7 @@ const getMe = asyncHandler(async (req, res) => {
 });
 
 const logoutUser = asyncHandler(async (req, res) => {
-  // Cookie options must match set-cookie flags so browsers actually clear it
+  // Set-cookie wale exact flags pass karna zaroori hai tabhi browser cookie clear karta hai
   res.clearCookie("token", {
     httpOnly: true,
     secure: isProduction,
@@ -115,7 +115,7 @@ const logoutUser = asyncHandler(async (req, res) => {
   });
 });
 
-// POST /api/auth/forgot-password — Generate & email a 6-digit OTP (10-min expiry)
+// 6-digit OTP generate karke 10 min expiry ke saath email bhej rahe hain
 const forgotPassword = asyncHandler(async (req, res) => {
   const email = req.body?.email?.trim();
   if (!email) {
@@ -124,7 +124,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
 
   const user = await userModel.findOne({ email });
 
-  // Always return a generic 200 response to prevent email enumeration
+  // Email enumeration rokne ke liye user na mile tab bhi same 200 response bhej rahe hain
   if (!user) {
     return res.status(200).json({
       message: "If an account with that email exists, a 6-digit reset code has been sent.",
@@ -143,7 +143,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
   });
 });
 
-// POST /api/auth/reset-password — Verify 6-digit OTP & update password
+// OTP verify karke password reset kar rahe hain
 const resetPassword = asyncHandler(async (req, res) => {
   const email = req.body?.email?.trim();
   const otp = String(req.body?.otp || "").trim();
@@ -156,7 +156,7 @@ const resetPassword = asyncHandler(async (req, res) => {
     );
   }
 
-  // OTP fields are excluded by default in userModel, so opt in explicitly
+  // Schema me OTP fields default hidden hain isliye explicitly select kar rahe hain
   const user = await userModel
     .findOne({ email })
     .select("+resetOtp +resetOtpExpiry");

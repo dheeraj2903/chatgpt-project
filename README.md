@@ -1,6 +1,6 @@
 # Aurora AI
 
-A full-stack conversational AI assistant built with React, Express, Socket.IO, MongoDB, Pinecone, and the native `@google/genai` SDK.
+A full-stack conversational AI assistant built with React, Express, Socket.IO, MongoDB, Pinecone, Groq / OpenRouter, and Cloudflare Workers AI.
 
 **Live Demo:** [https://chatgpt-project-duvl.onrender.com](https://chatgpt-project-duvl.onrender.com)
 
@@ -10,7 +10,7 @@ A full-stack conversational AI assistant built with React, Express, Socket.IO, M
 | :--- | :--- |
 | **Frontend** | React, Redux Toolkit, SCSS, Socket.IO Client, React Markdown |
 | **Backend** | Node.js, Express, Socket.IO, JWT (`httpOnly` Cookies), Express Validator |
-| **AI & Memory** | `@google/genai` (Native Function Calling & Streaming), Pinecone Vector DB, Cloudflare Workers AI (FLUX) |
+| **AI & Memory** | OpenAI SDK (Groq + OpenRouter fallback), `@google/genai` (768-dim Embeddings), Pinecone Vector DB, Cloudflare Workers AI (FLUX) |
 | **Database & Storage** | MongoDB (Mongoose), ImageKit |
 | **Testing & Security** | Jest, Supertest, Helmet, Express Rate Limit |
 
@@ -22,12 +22,13 @@ A full-stack conversational AI assistant built with React, Express, Socket.IO, M
 Aurora-Ai-Project/
 ├── Backend/
 │   ├── src/
-│   │   ├── controllers/   # Auth, chat, note, and PDF handlers
+│   │   ├── controllers/   # Auth and chat REST handlers
 │   │   ├── middlewares/   # JWT auth, rate limiters, validation, error handler
 │   │   ├── models/        # Mongoose schemas (User, Chat, Message, Note)
 │   │   ├── routes/        # REST API endpoints + /api/health
-│   │   ├── services/      # Gemini orchestration, Pinecone memory, image & email services
-│   │   └── sockets/       # Real-time Socket.IO streaming & tool execution
+│   │   ├── services/      # LLM orchestration, agent tools, Pinecone memory
+│   │   ├── sockets/       # Real-time Socket.IO streaming & memory helpers
+│   │   └── utils/         # ApiError, asyncHandler, smart title sanitizer, OTP email
 │   └── tests/             # Jest & Supertest API/health test suites
 └── Frontend/
     └── src/               # React UI, Redux slices, SCSS themes, and Socket client
@@ -37,12 +38,12 @@ Aurora-Ai-Project/
 
 ## Core Features
 
-- **Real-Time Socket.IO Streaming** — Token-by-token response streaming with live tool-execution status indicators.
+- **Real-Time Socket.IO Streaming** — Smooth character-paced response streaming with live tool-execution status indicators and abort support.
 - **Short-Term & Long-Term Memory** — MongoDB conversation history paired with Pinecone vector embeddings for semantic cross-session recall.
-- **Live Google Search & URL Grounding** — Built-in `@google/genai` search and URL context grounding for up-to-date answers.
-- **Personal Notes Agent Tool** — MongoDB-backed `save_note` and `get_notes` function-calling tools for persistent user reminders.
-- **Image Generation** — Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) + ImageKit hosting with automatic Pollinations fallback.
-- **PDF Summarization** — Upload and analyze PDF documents directly in chat.
+- **Live Web Search Grounding** — Groq `browser_search` for live web, news, and URL queries.
+- **Agent Tools (`generate_image`, `save_note`, `get_notes`)** — Function-calling tools enabled by default for persistent MongoDB notes and image generation.
+- **Image Generation** — Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) + ImageKit hosting (with inline base64 PNG fallback if ImageKit is unavailable) and a dedicated `Image` mode pill.
+- **PDF & Image Analysis** — Upload and analyze PDF documents or images directly in chat.
 - **Voice I/O** — Browser speech-to-text input and text-to-speech playback.
 - **OTP Password Reset** — Email-based one-time passcode verification for secure account recovery.
 
@@ -85,10 +86,12 @@ Create `Backend/.env`:
 ```env
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
-GEMINI_API_KEY=your_google_gemini_api_key
+GROQ_API_KEY=your_groq_api_key
+OPENROUTER_API_KEY=your_openrouter_api_key   # optional fallback
+GEMINI_API_KEY=your_google_gemini_api_key    # used for 768-dim Pinecone embeddings
 PINECONE_API_KEY=your_pinecone_api_key
 
-# Image Generation (optional — falls back to Pollinations if omitted)
+# Image Generation (optional — falls back to inline base64 PNG if ImageKit is omitted)
 CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
 CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
 IMAGEKIT_PRIVATE_KEY=your_imagekit_private_key

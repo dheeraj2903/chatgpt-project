@@ -4,6 +4,7 @@ import { createChat, deleteChat, getChats, getMessages, renameChat } from "../co
 
 const router = express.Router();
 
+// Sabhi chat endpoints authUser middleware se protected hain
 router.post('/', authUser, createChat)
 router.get('/', authUser, getChats)
 router.get('/messages/:id', authUser, getMessages)

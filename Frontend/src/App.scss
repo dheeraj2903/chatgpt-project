@@ -442,3 +442,49 @@ button.primary-btn {
     color: #18181b;
   }
 }
+
+/* Theme-aware custom SVG I-beam text cursor */
+:root,
+[data-theme="dark"] {
+  input,
+  textarea,
+  [contenteditable],
+  p,
+  span,
+  li,
+  h1,
+  h2,
+  h3,
+  h4,
+  code,
+  pre {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20' viewBox='0 0 16 20'%3E%3Cpath d='M5 2h6M8 2v16M5 18h6' stroke='%23f5f5f5' stroke-width='1.1' stroke-linecap='square'/%3E%3C/svg%3E") 8 10, text;
+  }
+
+  button span,
+  a span {
+    cursor: inherit;
+  }
+}
+
+[data-theme="light"] {
+  input,
+  textarea,
+  [contenteditable],
+  p,
+  span,
+  li,
+  h1,
+  h2,
+  h3,
+  h4,
+  code,
+  pre {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20' viewBox='0 0 16 20'%3E%3Cpath d='M5 2h6M8 2v16M5 18h6' stroke='%23111111' stroke-width='1.1' stroke-linecap='square'/%3E%3C/svg%3E") 8 10, text;
+  }
+
+  button span,
+  a span {
+    cursor: inherit;
+  }
+}

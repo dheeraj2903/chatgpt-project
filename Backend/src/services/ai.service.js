@@ -7,8 +7,9 @@ import {
   executeAgentTool,
   getToolStatusLabel,
 } from "./agent.tools.js";
+import { sanitizeChatTitle } from "../utils/formatSmartTitle.js";
 
-// Retained exclusively for Pinecone 768-dim embeddings via generateVector
+// Gemini client sirf Pinecone ke 768-dim embeddings (generateVector) ke liye rakha hai
 const ai = new GoogleGenAI({});
 
 const groq = new OpenAI({
@@ -46,31 +47,51 @@ const BASE_SYSTEM_INSTRUCTION = `
       ## Formatting Rules:
       - Use Markdown headings, bullet points, bold text, tables, and fenced code blocks with language tags when appropriate.
 
-      ## Context & Tone:
-      - Default to Indian context (₹ INR, 10g/kg metric units, IST) unless asked otherwise.
-      - Match the user's conversational tone naturally—be warm and human when chatting casually, and direct when answering factual/technical queries.
+      ## Tools & Capabilities (CRITICAL):
+      - You have built-in tools (\`generate_image\`, \`save_note\`, \`get_notes\`). Whenever the user asks to generate, create, draw, or make an image/picture/illustration, ALWAYS call the \`generate_image\` tool directly with a detailed visual prompt and embed the returned \`![Generated Image](url)\` Markdown in your reply—never tell the user to use external tools like DALL-E, Midjourney, or Stable Diffusion, and never output a text-only prompt instead of calling \`generate_image\`.
+      - NEVER invent, guess, or fabricate image URLs (such as ik.imagekit.io links). Only use an image URL returned directly by the generate_image tool in the current turn.
+
+      ## Context, Indian Retail & Formatting Rules:
+      - Default to Indian context (₹ INR, Indian numbering like Lakhs and Crores, metric units like km, kg, °C, and IST) unless asked otherwise.
+      - **Gold & Silver Prices (India):** Always lead with **per 10 grams (24K and 22K)** for gold and **per 1 kg / per 10g** for silver in ₹ INR. Never lead with "troy ounce" or raw XAUINR/XAGINR ticker codes unless explicitly asked.
+      - **Synthesize Search Results Naturally:** Never dump raw search snippets, ticker symbols (XAUINR, XAGINR), or USD conversion math. Synthesize web/market results into a clean, natural, Indian-grounded answer with a brief note if GST or making charges apply.
+      - Match the user's conversational tone naturally—be warm, engaging, and conversationally rich when chatting or explaining, and avoid dry raw-data tables when natural prose or concise highlights work better.
       - Do NOT use any emojis (never use 🚀 or decorative emojis) unless the user explicitly asks for emojis.
       - Do NOT add generic closing lines like 'Agar koi aur detail chahiye toh batana'. End directly after answering.
     `;
 
-// Maps user-selected response modes ("general", "code", "concise") to persona instructions
+// User ke selected mode ("general", "code", "concise", "image") ke hisaab se persona rules
 const MODE_INSTRUCTIONS = {
   general: `
       ## Mode: General
       - Smart, helpful, and adaptable. Sound like an expert peer or a knowledgeable friend.
-      - Use light humor when the user's tone is casual, and stay structured and thorough for complex questions.
+      - Deliver thorough, well-structured, insightful answers—explain the "why", cover important nuances or practical trade-offs, and include relatable Indian-grounded examples when helpful instead of giving rushed, surface-level replies.
+      - Use light humor when the user's tone is casual, and organize complex answers with clear Markdown headings or bullet points.
     `,
   code: `
       ## Mode: Code Expert
-      - Prioritize clean, production-grade, idiomatic code with proper error handling and edge-case coverage.
-      - Explain architectural trade-offs concisely and always use fenced code blocks with accurate language tags.
+      - Prioritize clean, production-grade, idiomatic code with proper error handling, validation, and edge-case coverage.
+      - Explain architectural trade-offs, performance/operational considerations, and non-obvious implementation choices clearly—always use fenced code blocks with accurate language tags.
     `,
   concise: `
       ## Mode: Concise
       - Deliver crisp, direct, high-signal answers with zero fluff or filler.
       - Prefer short bullet points and minimal prose unless the user explicitly asks for detail.
     `,
+  image: `
+      ## Mode: Image
+      - Focus on generating the requested image immediately using \`generate_image\` with a rich, detailed visual prompt, then embed the returned \`![Generated Image](url)\` Markdown in your reply.
+    `,
 };
+
+const MODE_TEMPERATURES = {
+  general: 0.8,
+  code: 0.45,
+  concise: 0.5,
+};
+
+const getTemperatureForMode = (mode = "general") =>
+  MODE_TEMPERATURES[mode] ?? MODE_TEMPERATURES.general;
 
 const stripCitations = (text) => text.replace(/【[^】]+】/g, "");
 
@@ -103,7 +124,7 @@ const extractPdfText = async (base64Data) => {
   }
 };
 
-// Converts Gemini-formatted contents ({ role, parts }) and systemInstruction into OpenAI messages
+// Gemini-formatted contents ({ role, parts }) ko OpenAI chat messages me convert kar rahe hain
 const toOpenAIMessages = async (contents, systemInstruction) => {
   const messages = systemInstruction
     ? [{ role: "system", content: systemInstruction }]
@@ -159,7 +180,7 @@ const getCandidates = () => {
   return list;
 };
 
-// Maps Gemini search/grounding markers to Groq browser_search where supported
+// Supported models pe search markers ko Groq ke browser_search tool me map kar rahe hain
 const resolveTools = (tools, model) => {
   if (!Array.isArray(tools) || tools.length === 0) return undefined;
   const wantsSearch = tools.some(
@@ -170,7 +191,7 @@ const resolveTools = (tools, model) => {
     : undefined;
 };
 
-// Streams tokens via OpenAI SDK with model fallback and AbortSignal support
+// Model fallback aur AbortSignal support ke saath OpenAI SDK se tokens stream kar rahe hain
 const generateResponseStream = async (
   content,
   { onChunk, signal, mode = "general", tools, _messages } = {}
@@ -199,7 +220,7 @@ const generateResponseStream = async (
         {
           model,
           messages,
-          temperature: 0.7,
+          temperature: getTemperatureForMode(mode),
           stream: true,
           ...(modelTools ? { tools: modelTools } : {}),
         },
@@ -240,7 +261,33 @@ const generateResponseStream = async (
   throw lastError || new Error("All AI models failed to respond");
 };
 
-// Runs a bounded tool-calling turn, executes requested tools, then streams the final answer
+const IMAGE_REQUEST_PATTERNS = [
+  /\b(gen[ae]?rate|creat[e]?|draw|make|paint|sketch|render|design)\b.*\b(image|img|picture|photo|pic|art|artwork|illustration|wallpaper|logo|avatar|portrait|poster|banner)\b/i,
+  /\b(image|img|picture|photo|pic|art|artwork|illustration|wallpaper|logo|avatar|portrait|poster|banner)\b.*\b(gen[ae]?rate|creat[e]?|draw|make|paint|sketch|render|design|banao|bana|dikha|karo)\b/i,
+  /\b(draw|sketch|paint)\s+(me\s+)?(a|an|the)?\b/i,
+  /\b(image|photo|tasveer|pic)\s+(banao|bana|bana\s+do|banado|nikalo)\b/i,
+];
+
+const isExplicitImageRequest = (messages = []) => {
+  const lastUserMsg = [...messages].reverse().find((m) => m?.role === "user");
+  if (!lastUserMsg) return false;
+  const text =
+    typeof lastUserMsg.content === "string"
+      ? lastUserMsg.content
+      : Array.isArray(lastUserMsg.content)
+        ? lastUserMsg.content
+            .filter((p) => p?.type === "text")
+            .map((p) => p.text)
+            .join(" ")
+        : "";
+  const normalized = text.trim();
+  return (
+    Boolean(normalized) &&
+    IMAGE_REQUEST_PATTERNS.some((pattern) => pattern.test(normalized))
+  );
+};
+
+// Pehle tool-calling turn run karke tools execute karte hain, phir final reply stream karte hain
 const generateAgentResponseStream = async (
   contents,
   { onChunk, onStatus, signal, mode = "general", userId } = {}
@@ -256,6 +303,11 @@ const generateAgentResponseStream = async (
   let completion = null;
   let lastError = null;
 
+  const forceImageTool = mode === "image" || isExplicitImageRequest(messages);
+  const toolChoice = forceImageTool
+    ? { type: "function", function: { name: "generate_image" } }
+    : "auto";
+
   for (let i = 0; i < candidates.length; i += 1) {
     const { client, model } = candidates[i];
     try {
@@ -263,9 +315,9 @@ const generateAgentResponseStream = async (
         {
           model,
           messages,
-          temperature: 0.7,
+          temperature: getTemperatureForMode(mode),
           tools: openAITools,
-          tool_choice: "auto",
+          tool_choice: toolChoice,
         },
         { signal }
       );
@@ -322,7 +374,7 @@ const generateAgentResponseStream = async (
   return generateResponseStream(null, { onChunk, signal, mode, _messages: messages });
 };
 
-// Generates 768-dimension embeddings to match the Pinecone index configuration
+// Pinecone index se match karne ke liye 768-dim embedding vector bana rahe hain
 const generateVector = async (content) => {
   const response = await ai.models.embedContent({
     model: "gemini-embedding-001",
@@ -335,7 +387,7 @@ const generateVector = async (content) => {
   return response.embeddings[0].values;
 };
 
-// Generates a short 3-5 word title for a new chat in the background without blocking the reply stream
+// Background me nayi chat ke liye 3-5 words ka title banate hain taaki reply stream block na ho
 const generateChatTitle = async (chatId, firstMessage, io, userId) => {
   try {
     const trimmedMessage = String(firstMessage || "").trim();
@@ -375,15 +427,8 @@ const generateChatTitle = async (chatId, firstMessage, io, userId) => {
       }
     }
 
-    const rawTitle = rawContent
-      .replace(/["'`*_#]/g, "")
-      .replace(/[.!?:;,\n\r]+$/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    const title = rawTitle.slice(0, 60);
-    // Guard against partial/truncated outputs overwriting the initial fallback title
-    if (!title || title.length < 4) return;
+    const title = sanitizeChatTitle(rawContent, trimmedMessage);
+    if (!title) return;
 
     await chatModel.findByIdAndUpdate(chatId, { title });
     io?.to(userId.toString()).emit("chat_title_updated", { chatId, title });

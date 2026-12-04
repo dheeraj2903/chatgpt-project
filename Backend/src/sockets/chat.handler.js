@@ -7,20 +7,18 @@ import {
   saveModelResponse,
 } from "./chat.memory.js";
 
-// Lightweight intent matcher to route note/image requests to custom tools instead of Google Search grounding
-const CUSTOM_TOOL_PATTERNS = [
-  /\b(save|add|create|write|remember|store|record|list|show|get|fetch|view|read|check|my)\b.*\b(note|notes|reminder|reminders)\b/i,
-  /\b(note|notes|reminder|reminders)\b.*\b(save|add|create|list|show|get|fetch|view|read|check)\b/i,
-  /\b(note\s+this|remember\s+this|yad\s+rakhna|yaad\s+rakhna|note\s+kar|notes\s+dikha|notes\s+bata)\b/i,
-  /\b(generate|create|draw|make|paint|sketch|render|design)\b.*\b(image|picture|photo|pic|art|artwork|illustration|wallpaper|logo|avatar|portrait)\b/i,
-  /\b(draw|sketch|paint)\s+(me\s+)?(a|an|the)?\b/i,
-  /\b(image\s+banao|photo\s+banao|tasveer\s+banao)\b/i,
+// Live web/URL queries detect karne ke liye patterns; baaki sab messages default agent tools pe jaate hain
+const WEB_SEARCH_PATTERNS = [
+  /https?:\/\/\S+/i,
+  /\b(latest|today'?s?|current|live|recent|breaking|2025|2026)\b.*\b(news|price|rate|rates|score|weather|stock|market|gold|silver|match|update|updates|result|results)\b/i,
+  /\b(news|weather|price|rate|rates|stock|gold|silver|score)\b.*\b(today|now|live|current|latest|india)\b/i,
+  /\b(search\s+(the\s+)?web|google\s+it|look\s+up|find\s+online)\b/i,
 ];
 
 const FRIENDLY_AI_ERROR =
   "Aurora hit a temporary connection issue. Please try again.";
 
-// Strip raw JSON SDK payloads so users never see internal API error dumps
+// Raw JSON SDK errors hide kar rahe hain taaki user ko clean error message dikhe
 const formatUserErrorMessage = (err) => {
   const raw = String(err?.message || "").trim();
   if (!raw || raw.startsWith("{") || raw.includes('"error"')) {
@@ -29,10 +27,11 @@ const formatUserErrorMessage = (err) => {
   return raw;
 };
 
-const shouldUseCustomTools = (text = "") => {
+const shouldUseWebSearch = (text = "", mode = "general") => {
+  if (mode === "image") return false;
   const normalized = text.trim();
   if (!normalized) return false;
-  return CUSTOM_TOOL_PATTERNS.some((pattern) => pattern.test(normalized));
+  return WEB_SEARCH_PATTERNS.some((pattern) => pattern.test(normalized));
 };
 
 /**
@@ -159,8 +158,12 @@ const registerChatHandlers = (socket, io) => {
 
       console.time("GEMINI");
 
-      // Gemini rejects mixing built-in grounding tools with custom functionDeclarations in the same call
-      const useCustomTools = shouldUseCustomTools(userContent);
+      // Default agent tools (notes, image generation) chalate hain jab tak live web search zaroori na ho
+      const effectiveUserPrompt =
+        userContent ||
+        [...chatHistory].reverse().find((m) => m.role === "user")?.content ||
+        "";
+      const useWebSearch = shouldUseWebSearch(effectiveUserPrompt, mode);
       const fullContents = [...ltm, ...stm];
 
       let responseText = "";
@@ -176,17 +179,17 @@ const registerChatHandlers = (socket, io) => {
           },
         };
 
-        const streamResult = useCustomTools
-          ? await aiService.generateAgentResponseStream(fullContents, {
+        const streamResult = useWebSearch
+          ? await aiService.generateResponseStream(fullContents, {
+              ...streamOptions,
+              tools: [{ googleSearch: {} }, { urlContext: {} }],
+            })
+          : await aiService.generateAgentResponseStream(fullContents, {
               ...streamOptions,
               userId: socket.user?._id,
               onStatus: (status) => {
                 socket.emit("agent-status", status);
               },
-            })
-          : await aiService.generateResponseStream(fullContents, {
-              ...streamOptions,
-              tools: [{ googleSearch: {} }, { urlContext: {} }],
             });
 
         responseText = streamResult?.text || "";

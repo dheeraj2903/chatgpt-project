@@ -2,7 +2,7 @@ import userModel from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 
 
-// Verifies the HttpOnly JWT cookie and attaches the user document to req.user
+// HttpOnly cookie se JWT token verify karke req.user me user data attach kar rahe hain
 const authUser = async (req, res, next) => {
     const {token} = req.cookies;
 

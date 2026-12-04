@@ -18,12 +18,64 @@
   overflow-y: visible;
 }
 
-.markdown-body img {
+.markdown-image-wrapper {
+  position: relative;
+  display: inline-block;
   max-width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.markdown-image-wrapper img,
+.markdown-body img {
+  max-width: 340px;
+  width: 100%;
+  max-height: 360px;
   height: auto;
-  border-radius: 12px;
+  object-fit: cover;
+  border-radius: 14px;
   display: block;
-  margin: 10px 0;
+  margin: 0;
+}
+
+.markdown-image-download {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.16s ease, background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.markdown-image-wrapper:hover .markdown-image-download,
+.markdown-image-download:focus-visible {
+  opacity: 1;
+}
+
+.markdown-image-download:hover {
+  background: rgba(20, 20, 20, 0.82);
+  color: #ffffff;
+  transform: scale(1.04);
+}
+
+@media (hover: none) {
+  .markdown-image-download {
+    opacity: 0.85;
+  }
 }
 
 .markdown-body > *:first-child {

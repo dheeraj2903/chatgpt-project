@@ -82,6 +82,16 @@ const Home = ({ onUserChange }) => {
     activeChatIdRef.current = activeChatId;
   }, [activeChatId]);
 
+  // Clear stale chat state whenever auth resets or user logs out
+  useEffect(() => {
+    if (!user) {
+      dispatch(selectChat(null));
+      activeChatIdRef.current = null;
+      setMessages([]);
+      setAgentStatus("");
+    }
+  }, [user, dispatch]);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 768) {
@@ -198,6 +208,8 @@ const Home = ({ onUserChange }) => {
           setUser(null);
           dispatch(setChats([]));
           dispatch(selectChat(null));
+          activeChatIdRef.current = null;
+          setMessages([]);
           localStorage.removeItem("wasLoggedIn");
         })
         .finally(() => {
@@ -238,35 +250,39 @@ const Home = ({ onUserChange }) => {
       }
     });
 
-    tempSocket.on("ai-chunk", ({ chat, chunk }) => {
-      // Drop chunks from an older stream if the user switched chats mid-generation
-      if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
-        return;
+    let streamQueue = "";
+    let streamChatId = null;
+    let rafId = null;
+    let pendingDone = null;
+
+    const stopStreamLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
       }
-      setAgentStatus("");
+    };
+
+    const appendChunkToMessages = (text) => {
       setMessages((prev) => {
         const last = prev[prev.length - 1];
         if (last && last.type === "ai" && last.isStreaming) {
           return [
             ...prev.slice(0, -1),
-            { ...last, content: last.content + chunk },
+            { ...last, content: last.content + text },
           ];
         }
         return [
           ...prev,
           {
             type: "ai",
-            content: chunk,
+            content: text,
             isStreaming: true,
           },
         ];
       });
-    });
+    };
 
-    tempSocket.on("ai-done", ({ chat, messageId }) => {
-      if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
-        return;
-      }
+    const finalizeStreamingMessage = (messageId) => {
       setAgentStatus("");
       setMessages((prev) =>
         prev.map((m) =>
@@ -274,6 +290,74 @@ const Home = ({ onUserChange }) => {
         )
       );
       dispatch(sendingFinished());
+    };
+
+    const stepStream = () => {
+      rafId = null;
+      if (streamChatId && activeChatIdRef.current && streamChatId !== activeChatIdRef.current) {
+        streamQueue = "";
+        pendingDone = null;
+        streamChatId = null;
+        return;
+      }
+
+      if (!streamQueue) {
+        if (pendingDone) {
+          const { messageId } = pendingDone;
+          pendingDone = null;
+          streamChatId = null;
+          finalizeStreamingMessage(messageId);
+        }
+        return;
+      }
+
+      // Pace ~4 chars per 16ms frame, accelerating smoothly when the buffer grows large
+      const charsPerTick =
+        streamQueue.length > 240
+          ? Math.min(28, Math.ceil(streamQueue.length / 12))
+          : streamQueue.length > 80
+            ? 8
+            : 4;
+      const slice = streamQueue.slice(0, charsPerTick);
+      streamQueue = streamQueue.slice(charsPerTick);
+      appendChunkToMessages(slice);
+
+      if (streamQueue || pendingDone) {
+        rafId = requestAnimationFrame(stepStream);
+      }
+    };
+
+    tempSocket.on("ai-chunk", ({ chat, chunk }) => {
+      // Drop chunks from an older stream if the user switched chats mid-generation
+      if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
+        return;
+      }
+      if (!chunk) return;
+      if (chat && streamChatId !== chat) {
+        streamQueue = "";
+        pendingDone = null;
+        streamChatId = chat;
+      }
+      setAgentStatus("");
+      streamQueue += chunk;
+      if (rafId === null) {
+        rafId = requestAnimationFrame(stepStream);
+      }
+    });
+
+    tempSocket.on("ai-done", ({ chat, messageId }) => {
+      if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
+        return;
+      }
+      if (streamQueue.length > 0) {
+        pendingDone = { messageId };
+        if (rafId === null) {
+          rafId = requestAnimationFrame(stepStream);
+        }
+        return;
+      }
+      streamChatId = null;
+      finalizeStreamingMessage(messageId);
     });
 
     tempSocket.on("ai-response", (messagePayload) => {
@@ -289,6 +373,10 @@ const Home = ({ onUserChange }) => {
     });
 
     tempSocket.on("ai-error", (errPayload) => {
+      stopStreamLoop();
+      streamQueue = "";
+      pendingDone = null;
+      streamChatId = null;
       setAgentStatus("");
       toast.error(errPayload?.message || "Something went wrong");
       setMessages((prev) =>
@@ -307,6 +395,10 @@ const Home = ({ onUserChange }) => {
     setSocket(tempSocket);
 
     return () => {
+      stopStreamLoop();
+      streamQueue = "";
+      pendingDone = null;
+      streamChatId = null;
       if (tempSocket) tempSocket.disconnect();
     };
   }, [dispatch]);

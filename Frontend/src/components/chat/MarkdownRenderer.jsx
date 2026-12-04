@@ -3,8 +3,44 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Download } from "lucide-react";
 import "./MarkdownRenderer.scss";
+
+const MarkdownImage = ({ src, alt }) => {
+  const handleDownload = async () => {
+    if (!src) return;
+    try {
+      const response = await fetch(src);
+      if (!response.ok) throw new Error("Failed to fetch image");
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = "aurora-image.png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+    } catch {
+      window.open(src, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  return (
+    <span className="markdown-image-wrapper">
+      <img src={src} alt={alt || "Generated Image"} />
+      <button
+        type="button"
+        className="markdown-image-download"
+        onClick={handleDownload}
+        aria-label="Download image"
+        title="Download image"
+      >
+        <Download size={16} strokeWidth={2} />
+      </button>
+    </span>
+  );
+};
 
 const CodeBlock = ({ language, value }) => {
   const [copied, setCopied] = useState(false);
@@ -95,7 +131,24 @@ const MarkdownRenderer = ({ content }) => {
               </div>
             );
           },
+          img({ src, alt }) {
+            return <MarkdownImage src={src} alt={alt} />;
+          },
           a({ href, children }) {
+            const childText = React.Children.toArray(children)
+              .map((child) => (typeof child === "string" ? child : ""))
+              .join("")
+              .trim();
+            const isImageUrl =
+              typeof href === "string" &&
+              (/\.(png|jpe?g|webp)(\?.*)?$/i.test(href) ||
+                (href.includes("ik.imagekit.io/") &&
+                  href.includes("/aurora-generated/")));
+
+            if (isImageUrl && childText === href) {
+              return <MarkdownImage src={href} alt="Generated Image" />;
+            }
+
             return (
               <a href={href} target="_blank" rel="noopener noreferrer">
                 {children}

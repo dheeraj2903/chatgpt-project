@@ -16,9 +16,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-// Trust the first proxy hop (e.g. Render) so rate limiters see real client IPs
+// Proxy (jaise Render) ke peeche real client IP mile isliye trust proxy on kiya hai
 app.set("trust proxy", 1);
 
+// Basic security headers set karne ke liye helmet lagaya hai
 app.use(helmet());
 
 const allowedOrigins = [
@@ -29,7 +30,7 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow requests with no Origin header (e.g. mobile apps, curl, or same-origin)
+    // Bina Origin header wali requests (curl, mobile apps, same-origin) allow kar rahe hain
     if (!origin) return callback(null, true);
 
     if (allowedOrigins.includes(origin)) {
@@ -46,12 +47,12 @@ app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, '../public')))
 
-// Keep health check unthrottled so uptime monitors aren't blocked
+// Health check ko rate limit se bahar rakha hai taaki uptime monitors block na hon
 app.get("/api/health", (req, res) =>
   res.status(200).json({ status: "ok", timestamp: Date.now() })
 );
 
-// Tighter window on auth endpoints to slow down brute-force login/OTP attempts
+// Auth routes pe strict rate limit taaki brute-force login aur OTP spam ruk sake
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 15,
@@ -74,7 +75,7 @@ app.use("/api", apiLimiter);
 app.use('/api/auth', authRoute)
 app.use('/api/chat', chatRoutes)
 
-// SPA fallback: let React Router handle any unmatched GET routes
+// SPA fallback: unmatched GET routes ko React Router ke index.html pe bhej rahe hain
 app.use((req, res, next) => {
   if (req.method === "GET") {
     return res.sendFile(path.join(__dirname, "../public/index.html"));

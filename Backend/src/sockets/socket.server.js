@@ -6,7 +6,7 @@ import registerChatHandlers from "./chat.handler.js";
 
 const initSocketServer = (httpServer) => {
   const io = new Server(httpServer, {
-    maxHttpBufferSize: 10 * 1024 * 1024, // 10 MB so PDF/image base64 attachments up to 5 MB are not dropped
+    maxHttpBufferSize: 10 * 1024 * 1024, // 10 MB limit taaki 5 MB tak ke PDF/image base64 payloads drop na hon
     cors: {
       origin: [
         "http://localhost:5173",
@@ -17,7 +17,7 @@ const initSocketServer = (httpServer) => {
     },
   });
 
-  // Authenticate WebSocket handshake using the same HttpOnly JWT cookie as REST routes
+  // WebSocket handshake pe bhi wahi HttpOnly JWT cookie verify kar rahe hain
   io.use(async (socket, next) => {
     const cookies = cookie.parse(socket.handshake.headers?.cookie || "");
 
@@ -40,7 +40,7 @@ const initSocketServer = (httpServer) => {
 
   io.on("connection", (socket) => {
     console.log("Connected:", socket.id, socket.user.email);
-    // Join user-scoped room so background updates (e.g. AI chat titles) reach the user's tabs
+    // User ke naam ka room join kar rahe hain taaki title updates sabhi open tabs tak pahunchein
     socket.join(socket.user._id.toString());
     registerChatHandlers(socket, io);
   });

@@ -5,7 +5,7 @@ import { createMemory, queryMemory } from "../services/vector.service.js";
 
 const MIN_EMBEDDING_LENGTH = 15;
 
-// Generates an embedding when text is long enough; logs a warning and returns null on rate-limit/errors
+// Text lamba ho tabhi embedding banate hain; error ya rate-limit pe null return karke chat flow nahi rokte
 const safeGenerateVector = async (text) => {
   const trimmed = String(text || "").trim();
   if (trimmed.length < MIN_EMBEDDING_LENGTH) {
@@ -58,7 +58,7 @@ export const prepareUserMessage = async ({
     return { vectors, userMessageId: null };
   }
 
-  // When editing a message, truncate it and all subsequent turns before re-saving
+  // Edit ke baad us message aur uske aage ke saare turns delete karke dubara save kar rahe hain
   if (editMessageId) {
     const targetMsg = await messageModel.findOne({
       _id: editMessageId,
@@ -113,7 +113,7 @@ export const prepareUserMessage = async ({
 export const fetchMemoryAndHistory = async ({ chatId, userIdStr, vectors }) => {
   console.time("Memory + History");
 
-  // Fetch top-3 user-scoped semantic memories alongside the latest 20 messages in this chat
+  // Pinecone se top-3 user-scoped memories aur MongoDB se latest 20 messages parallel me la rahe hain
   const [memory, chatHistory] = await Promise.all([
     vectors
       ? queryMemory({
