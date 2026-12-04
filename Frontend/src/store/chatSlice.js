@@ -42,7 +42,7 @@ const chatSlice = createSlice({
     sendingFinished(state) {
       state.isSending = false;
     },
-    // Normalize server-loaded chats so every entry has a messages array
+    // Server se aaye chats ko normalize kar rahe hain taaki har chat me messages array rahe
     setChats(state, action) {
       state.chats = action.payload.map((chat) => ({
         ...chat,
@@ -50,7 +50,7 @@ const chatSlice = createSlice({
       }));
     },
 
-    // Updates a chat's title in-place (e.g. from background AI title generation)
+    // Background AI title update aane par sidebar me title in-place update kar rahe hain
     updateChatTitle(state, action) {
       const { chatId, title } = action.payload || {};
       if (!chatId || !title) return;

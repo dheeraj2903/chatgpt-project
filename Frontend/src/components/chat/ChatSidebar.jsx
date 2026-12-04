@@ -63,7 +63,7 @@ const ChatSidebar = ({
       setOpenMenu(null);
       return;
     }
-    // Position popover in fixed viewport coords so it isn't clipped by .chat-list overflow
+    // Menu ko fixed viewport coords pe khol rahe hain taaki .chat-list overflow se clip na ho
     const rect = e.currentTarget.getBoundingClientRect();
     const menuHeight = 86;
     const top = Math.max(8, Math.min(rect.top, window.innerHeight - menuHeight - 12));

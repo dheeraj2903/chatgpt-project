@@ -336,7 +336,7 @@ button.primary-btn {
 }
 
 
-/* Additive light theme overrides (active only when <html data-theme="light">) */
+/* Light mode overrides (sirf tab active jab <html data-theme="light"> ho) */
 [data-theme="light"] {
   body {
     background: #f8fafc;
@@ -443,7 +443,7 @@ button.primary-btn {
   }
 }
 
-/* Theme-aware custom SVG I-beam text cursor */
+/* Light mode aur dark mode ke hisaab se slim SVG I-beam cursor */
 :root,
 [data-theme="dark"] {
   input,

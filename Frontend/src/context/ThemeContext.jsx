@@ -23,7 +23,7 @@ const getInitialTheme = () => {
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(getInitialTheme);
 
-  // Sync theme to <html data-theme> so CSS custom properties update globally
+  // html ke data-theme attribute pe sync kar rahe hain taaki poora UI ek saath switch ho
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     try {

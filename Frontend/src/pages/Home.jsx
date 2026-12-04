@@ -82,7 +82,7 @@ const Home = ({ onUserChange }) => {
     activeChatIdRef.current = activeChatId;
   }, [activeChatId]);
 
-  // Clear stale chat state whenever auth resets or user logs out
+  // Logout ya session expire hone pe purane messages aur chat selection clear kar rahe hain
   useEffect(() => {
     if (!user) {
       dispatch(selectChat(null));
@@ -188,7 +188,7 @@ const Home = ({ onUserChange }) => {
 
     if (wasLoggedIn) {
       setIsLoadingChats(true);
-      // Short minimum skeleton duration so fast responses don't flicker
+      // Short delay taaki fast response pe loading skeleton flicker na kare
       const minDelay = new Promise((resolve) => setTimeout(resolve, 500));
       Promise.all([
         api
@@ -221,7 +221,7 @@ const Home = ({ onUserChange }) => {
       withCredentials: true,
     });
 
-    // Backfill the persisted MongoDB ID onto the optimistic user message once saved
+    // Optimistic user message save hote hi backend se aaya MongoDB ID attach kar rahe hain
     tempSocket.on("ai-user-saved", ({ chat, messageId }) => {
       if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
         return;
@@ -311,7 +311,7 @@ const Home = ({ onUserChange }) => {
         return;
       }
 
-      // Pace ~4 chars per 16ms frame, accelerating smoothly when the buffer grows large
+      // Groq chunks ko smooth typing speed me render karne ke liye (buffer bada ho toh speed badha dete hain)
       const charsPerTick =
         streamQueue.length > 240
           ? Math.min(28, Math.ceil(streamQueue.length / 12))
@@ -328,7 +328,7 @@ const Home = ({ onUserChange }) => {
     };
 
     tempSocket.on("ai-chunk", ({ chat, chunk }) => {
-      // Drop chunks from an older stream if the user switched chats mid-generation
+      // User ne beech me chat switch kar li ho toh purane stream ke chunks ignore kar rahe hain
       if (chat && activeChatIdRef.current && chat !== activeChatIdRef.current) {
         return;
       }

@@ -3,7 +3,7 @@ import { Check, Copy, FileText, Pencil, RotateCcw, Square, Volume2, X } from "lu
 import MarkdownRenderer from "./MarkdownRenderer";
 import "./ChatMessages.scss";
 
-// Strip markdown syntax and emojis so Web Speech TTS reads natural prose
+// Web Speech TTS natural padh sake isliye markdown aur emojis hata rahe hain
 const stripMarkdownForTTS = (text) => {
   if (!text) return "";
   return text
@@ -43,7 +43,7 @@ const ChatMessages = ({
   const isStreaming = messages.some((m) => m.isStreaming);
   const lastContent = messages[messages.length - 1]?.content || "";
 
-  // Use instant scroll during token streaming to avoid smooth-scroll lag
+  // Token streaming ke time instant scroll rakhte hain taaki smooth-scroll lag na kare
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: isStreaming ? "auto" : "smooth" });
   }, [messages.length, lastContent, isSending, isLoadingMessages, isStreaming]);
@@ -76,7 +76,7 @@ const ChatMessages = ({
     }
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
-    // Pick Hindi voice if Devanagari script is present, otherwise Indian English
+    // Devanagari text ho toh Hindi voice, warna Indian English voice select kar rahe hain
     const hasDevanagari = /[\u0900-\u097F]/.test(cleanText);
     const targetLang = hasDevanagari ? "hi-IN" : "en-IN";
     utterance.lang = targetLang;

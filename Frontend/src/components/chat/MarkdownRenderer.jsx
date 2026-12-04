@@ -6,6 +6,7 @@ import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { Check, Copy, Download } from "lucide-react";
 import "./MarkdownRenderer.scss";
 
+// Generated image ko wrapper aur floating download button ke saath render kar rahe hain
 const MarkdownImage = ({ src, alt }) => {
   const handleDownload = async () => {
     if (!src) return;
@@ -22,6 +23,7 @@ const MarkdownImage = ({ src, alt }) => {
       link.remove();
       URL.revokeObjectURL(objectUrl);
     } catch {
+      // CORS ya fetch fail hone par image ko naye tab me khol rahe hain
       window.open(src, "_blank", "noopener,noreferrer");
     }
   };
@@ -111,7 +113,7 @@ const MarkdownRenderer = ({ content }) => {
           code({ className, children, ...props }) {
             const match = /language-(\w+)/.exec(className || "");
             const rawCode = String(children).replace(/\n$/, "");
-            // Treat fenced or multi-line code as a highlighted block; keep single-line spans inline
+            // Fenced ya multi-line code ko syntax block me aur single-line ko inline code me dikhate hain
             const isBlock = Boolean(match) || rawCode.includes("\n");
 
             if (isBlock) {
@@ -145,6 +147,7 @@ const MarkdownRenderer = ({ content }) => {
                 (href.includes("ik.imagekit.io/") &&
                   href.includes("/aurora-generated/")));
 
+            // Agar AI ne image URL ko plain link bana diya ho tab bhi inline image hi render kar rahe hain
             if (isImageUrl && childText === href) {
               return <MarkdownImage src={href} alt="Generated Image" />;
             }

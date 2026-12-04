@@ -94,6 +94,7 @@
     animation: fadeIn 0.2s ease;
 }
 
+/* Image bubble ke charo taraf default padding aur frame hatane ke liye */
 .msg-ai .msg-bubble:has(.markdown-image-wrapper) {
     padding: 0;
     background: transparent;
@@ -476,7 +477,8 @@
         border-color: rgba(9, 9, 11, 0.1);
     }
 
-    .msg-ai .msg-bubble:has(.markdown-image-wrapper) {
+    /* Image bubble ke charo taraf default padding aur frame hatane ke liye */
+.msg-ai .msg-bubble:has(.markdown-image-wrapper) {
         padding: 0;
         background: transparent;
         border: none;

@@ -34,7 +34,7 @@ const ChatComposer = ({
 
   const [isListening, setIsListening] = useState(false);
 
-  // Abort any active Web Speech session if the composer unmounts mid-dictation
+  // Composer unmount hone par active voice recognition session band kar rahe hain
   useEffect(() => {
     return () => {
       if (recognitionRef.current) {
